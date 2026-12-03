@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schrute Bucks – Classroom Stock Market Simulator (Prototype)</title>
+<style>
+:root{
+  color-scheme:light;--hover:#f1f4f9;
+  --surface:#ffffff; --bg:#f4f6f9; --ink:#191919; --ink2:#5b6270; --line:#e3e7ee; --grid:#eef0f4;
+  --blue:#257de0; --blue-d:#1a5fb0; --up:#007a14; --down:#c42b2c; --upfill:#008a17; --downfill:#ec4647;
+  --violet:#6a4ce2; --orange:#d9560f; --amber:#fff6dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:var(--ink);color-scheme:light}
+button{cursor:pointer;background-color:var(--surface)}
+input::placeholder{color:#7a8190;opacity:1}
+input:-webkit-autofill{-webkit-text-fill-color:var(--ink);box-shadow:0 0 0 40px #fff inset}
+.hide{display:none!important}
+header.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 16px 6px;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;width:100%}
+.brand{font-weight:700;font-size:18px;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.brand i{width:28px;height:28px;border-radius:8px;background:#8e1b4f;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.brand i svg{width:22px;height:22px;display:block}
+.spacer{flex:1}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.mdate{font-size:13px;color:var(--ink2)}.mdate b{color:var(--ink)}
+.timebox{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;background:#f6f8fb;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:12px}
+.timebox .tt{font-size:13px;font-weight:600}
+.timebox .fine{flex-basis:100%;margin:0}
+.timebox label{display:inline;margin:0 6px 0 0}
+input[type=date]{font:inherit;color:var(--ink);-webkit-text-fill-color:var(--ink);padding:5px 8px;border:1px solid #c4cad6;border-radius:8px;background:#fff;color-scheme:light}
+.hstats{display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+.hs{border:1px solid var(--line);border-radius:10px;padding:4px 12px;line-height:1.25;background:#fafbfd}
+.hs span{display:block;font-size:11px;color:var(--ink2)}
+.hs b{font-size:16px;letter-spacing:-.01em}
+.hs small{font-size:11.5px;margin-left:6px}
+.sumrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.sumrow div{background:#f6f8fb;border-radius:8px;padding:7px 10px;font-size:12px;color:var(--ink2)}
+.sumrow b{display:block;font-size:15px;color:var(--ink)}
+.seg.full{display:flex;width:100%}.seg.full button{flex:1}
+.seg.sellon button.on{background:var(--orange)}
+.sr{position:absolute;left:-9999px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 12px;align-items:end;margin-bottom:12px}
+.filters .pr{display:flex;gap:6px;align-items:center}
+.filters .pr input{min-width:0}
+.filters .pr span{color:var(--ink2)}
+.disc{display:inline-block;background:#fff1f0;border:1px solid #e3a09d;color:#a31f1b;font-weight:700;font-size:13px;line-height:1.3;padding:3px 9px;border-radius:6px;vertical-align:middle}
+.irs-top{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:10px}
+.irs-id{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.irs-id .big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.irs-title{font-size:13px;color:var(--ink2);text-align:right}.irs-title b{color:var(--ink);font-size:14px}
+.irs-parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:14px 0}
+.irs-parties div{border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px}
+.irs-parties h4{margin:0 0 4px;font-size:11px;letter-spacing:.06em;color:var(--ink2)}
+.irs table th,.irs table td{font-size:13px}
+.irs tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.irs .notes{font-size:12.5px;color:var(--ink2);margin:12px 0 0;padding-left:18px}
+.defs h2{margin-bottom:8px}.defs h3{font-size:15px;margin:14px 0 4px}.defs p{margin:0 0 10px;line-height:1.55}.defs ul{margin:0 0 10px;padding-left:20px;line-height:1.55}.defs li{margin-bottom:4px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 8px}.toc button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px}
+.callout{background:#f3f7fd;border:1px solid #cfe0f7;border-radius:8px;padding:10px 12px;margin:0 0 10px;line-height:1.55}
+.callout.warn{background:#fff7ed;border-color:#f3d2b0}
+.nsnap{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:16px}
+.nsnap .card{margin:0}.nlevel{font-size:26px;font-weight:700}.nrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:13px}.nrow span{color:var(--ink2)}
+.art{margin-bottom:12px}.art h3{font-size:17px;margin:6px 0 4px;line-height:1.3}.art .meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12.5px;color:var(--ink2)}
+.art .tag.ty{background:#eef2f8;color:var(--ink)}.art .tag.ix{background:#e9f6ec;color:#0b5a22}
+.art details{margin-top:8px}.art summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:14px}.art details p{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px}
+.acct{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.vsep{width:1px;height:24px;background:var(--line)}
+.menu{position:relative}
+.menubtn{display:flex;align-items:center;gap:7px;border:0;background:transparent;font-weight:700;font-size:15px;padding:8px 4px;color:var(--ink)}
+.menubtn .person{width:18px;height:18px;color:var(--blue)}.menubtn .chev{width:10px;height:10px;color:var(--ink2)}
+.menulist{display:none;position:absolute;right:0;top:100%;min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.2);padding:6px 0;z-index:60}
+.menu:hover .menulist,.menu:focus-within .menulist,.menu.open .menulist{display:block}
+.menulist button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:11px 16px;font-size:14.5px;color:var(--ink)}
+.menulist button:hover,.menulist button:focus-visible{background:var(--hover)}
+.menuwho{padding:8px 16px 6px}.menuwho b{display:block;font-size:14.5px}.menuwho span{font-size:12.5px;color:var(--ink2)}
+.menulist hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menulist .warnb{color:var(--down)}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;max-width:760px}
+.setcard{max-width:760px}
+.hint{font-size:12.5px;color:var(--ink2);margin:-4px 0 10px}
+.inrow{display:flex;gap:8px;align-items:stretch}
+.btn.ghost{background:#f4f8fe;border-color:#bcd3f2;color:var(--blue-d);font-weight:600}
+.btn.ghost.s{background:#fff6f1;border-color:#ecc3ad;color:#a8450c}
+.simbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+.simbox b{color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 11px;border-radius:8px}
+.btn:hover{border-color:#c4cad6}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--blue-d)}
+.btn.sell{background:#fff;border-color:var(--orange);color:var(--orange);font-weight:600}
+.btn.sell:hover{background:#fff4ee}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:3px 9px;font-size:13px}
+nav.tabs{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;padding:10px 14px;border-bottom:3px solid transparent;color:var(--ink2);font-weight:600;white-space:nowrap}
+nav.tabs button.on{color:var(--blue);border-color:var(--blue)}
+main{max-width:1180px;margin:0 auto;padding:16px}
+.banner{background:var(--amber);border:1px solid #ecd48a;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:16px}
+.g-2{grid-template-columns:minmax(0,1fr) 320px}
+@media(max-width:860px){.g-2{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile .k{font-size:12px;color:var(--ink2)}
+.tile .v{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.tile .s{font-size:12.5px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{font-size:12px;color:var(--ink2);font-weight:600;position:sticky;top:0;background:var(--surface)}
+th:first-child,td:first-child,.l{text-align:left}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f7f9fc}
+.tw{overflow-x:auto}
+.tick{font-weight:700}
+.sub{font-size:12px;color:var(--ink2);font-weight:400}
+.pos{color:var(--up)} .neg{color:var(--down)}
+.cpos{color:#1b78cc} .cneg{color:#7a3fc7}
+.tag.cr{border-color:#7a3fc7;color:#7a3fc7}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);margin-left:6px}
+.tag.ev{border-color:var(--violet);color:var(--violet)}
+.tag.rv{border-color:var(--orange);color:var(--orange)}
+.tag.dv{border-color:#00846a;color:#00846a}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--ink);padding:5px 10px;font-size:13px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--blue);color:#fff}
+.seg button[disabled]{color:#8a919f;opacity:1;background:#f4f6f9}
+.btn.sell[disabled]{color:#a8532a;border-color:#e3b9a3;background:#fff;opacity:.7}
+input[type=text],input[type=password],input[type=email],input[type=number],input[type=search],select{font:inherit;color:var(--ink);-webkit-text-fill-color:var(--ink);padding:8px 10px;border:1px solid #c4cad6;border-radius:8px;background:#fff;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+label{font-size:13px;color:var(--ink2);display:block;margin-bottom:4px}
+.readout{font-size:13px;color:var(--ink2);min-height:20px;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.readout b{color:var(--ink)}
+.chartwrap{position:relative;width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:11px;height:11px;display:inline-block}
+.msg{font-size:13px;margin-top:8px;padding:7px 10px;border-radius:8px}
+.msg.ok{background:#e9f7ec;color:#0b5a1c}
+.msg.err{background:#fdeceb;color:#8a1c1d}
+.notice{border:1px solid #c9d8f0;background:#eef4fd;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.notice .x{float:right;border:0;background:transparent;font-size:18px;line-height:1;color:var(--ink2)}
+.notice p{margin:4px 0}
+.auth{max-width:420px;margin:7vh auto;padding:0 16px}.auth.home{max-width:640px}.auth .feat{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 18px;padding:0;list-style:none}.auth .feat li{background:var(--bg2,#f4f6fa);border:1px solid var(--line,#e3e7ee);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--ink2)}.auth .feat b{display:block;color:var(--ink);margin-bottom:2px;font-size:14px}.auth .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.auth .back{background:none;border:0;color:var(--ink2);cursor:pointer;padding:0;margin:0 0 10px;font-size:13px}@media(max-width:560px){.auth .feat,.auth .two{grid-template-columns:1fr}}
+.auth .card{padding:22px}
+.auth h1{font-size:24px;margin:0 0 4px;letter-spacing:-.02em}
+.auth p.lead{margin:0 0 16px;color:var(--ink2)}
+.field{margin-bottom:12px}
+.fine{font-size:12px;color:var(--ink2)}
+.empty{color:var(--ink2);padding:14px 4px;text-align:center}
+.explain{font-size:13px;color:var(--ink2)}
+svg text{font-family:inherit}
+@media(max-width:640px){main{padding:10px}.card{padding:12px}th,td{padding:7px 7px}}
+/* ---------- dark mode ---------- */
+html[data-theme=dark]{color-scheme:dark;--surface:#171e29;--bg:#0e131a;--ink:#e9edf3;--ink2:#9ba6b6;--line:#2b3544;--grid:#222b38;--hover:#1f2937;
+  --blue:#5aa5f5;--blue-d:#8cbdf8;--up:#3fd05a;--down:#ff6b6c;--upfill:#2fd04e;--downfill:#ff5a5b;--violet:#a58cff;--orange:#ff8a4d;--amber:#3a3118}
+html[data-theme=dark] button,html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea,html[data-theme=dark] input[type=date]{color-scheme:dark}
+html[data-theme=dark] input::placeholder{color:#7a8596}
+html[data-theme=dark] input:-webkit-autofill{box-shadow:0 0 0 40px #101620 inset}
+html[data-theme=dark] input[type=text],html[data-theme=dark] input[type=password],html[data-theme=dark] input[type=number],html[data-theme=dark] input[type=search],html[data-theme=dark] input[type=email],html[data-theme=dark] input[type=date],html[data-theme=dark] select{background:#101620;border-color:#3a4658}
+html[data-theme=dark] .hs,html[data-theme=dark] .timebox,html[data-theme=dark] .sumrow div{background:#1b2331}
+html[data-theme=dark] tr.click:hover td{background:#1d2633}
+html[data-theme=dark] .toc button,html[data-theme=dark] .chips button,html[data-theme=dark] .seg button{background:#171e29;color:var(--ink)}
+html[data-theme=dark] .seg button[disabled]{background:#1b2331;color:#6f7a8b}
+html[data-theme=dark] .btn:hover{border-color:#4a586d}
+html[data-theme=dark] .btn.pri,html[data-theme=dark] .seg button.on{background:#2d78d0;border-color:#2d78d0;color:#fff}
+html[data-theme=dark] .btn.pri:hover{background:#3b87e0}
+html[data-theme=dark] .seg.sellon button.on{background:#c4521b}
+html[data-theme=dark] .btn.sell,html[data-theme=dark] .btn.sell[disabled]{background:transparent;border-color:var(--orange);color:var(--orange)}
+html[data-theme=dark] .btn.sell:hover{background:#33211a}
+html[data-theme=dark] .btn.ghost{background:#17283d;border-color:#2e4c73;color:var(--blue-d)}
+html[data-theme=dark] .btn.ghost.s{background:#33211a;border-color:#6b3d27;color:#ffa878}
+html[data-theme=dark] .msg.ok{background:#12301b;color:#7fe0a0}
+html[data-theme=dark] .msg.err{background:#3a1a1b;color:#ff9c9d}
+html[data-theme=dark] .notice,html[data-theme=dark] .callout{background:#16253a;border-color:#2e4c73}
+html[data-theme=dark] .callout.warn{background:#33261a;border-color:#6b4a27}
+html[data-theme=dark] .banner{border-color:#6a5a25}
+html[data-theme=dark] .art .tag.ty{background:#222c3b}
+html[data-theme=dark] .art .tag.ix{background:#12301b;color:#7fe0a0}
+html[data-theme=dark] .disc{background:#3a1a1b;border-color:#8a3d3e;color:#ff9c9d}
+html[data-theme=dark] .cpos{color:#5ab4ff}html[data-theme=dark] .cneg{color:#b88af0}
+html[data-theme=dark] .tag.cr{border-color:#b88af0;color:#b88af0}
+html[data-theme=dark] .tag.dv{border-color:#35c9a6;color:#35c9a6}
+html[data-theme=dark] .menulist{box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.hold{overflow:visible}.hold table{width:100%;table-layout:fixed;border-collapse:collapse}.hold th,.hold td{padding:7px 4px;font-size:13px;white-space:normal;overflow-wrap:anywhere;text-align:right;vertical-align:top}.hold th.l,.hold td.l{text-align:left;width:42%}.hold th:nth-child(2),.hold td:nth-child(2){width:30%}.hold th:nth-child(3),.hold td:nth-child(3){width:28%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+//#ENGINE-START
+/* ================= SIMULATED MARKET ENGINE (no DOM) ================= */
+// Timeline = the past only. Index HIST is "today" (k = 0); k < 0 are earlier trading days. Nothing exists after today.
+// The price history through HIST_BASE was generated once and never changes. Each real trading day we append days (SHIFT) so "today" moves forward.
+// In the live app these extra days are simply the real closing prices that have come in since.
+const REF_K = -126 /* price targets are pinned to this past day */, HIST_BASE = 646, SHIFT = 2, HIST = HIST_BASE + SHIFT, TOTAL = HIST + 1, START_CASH = 1000;
+const TODAY_UTC = [2026,11,3];   // real date: Dec 3, 2026 (a Thursday)
+const OLD_TODAY_ISO = "2026-12-01";   // the market date accounts were last brought up to
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r){let u=0;while(u===0)u=r();const v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const r2=x=>Math.round(x*100)/100;
+
+function isoOf(d){return d.toISOString().slice(0,10)}
+const DATES=(function(){
+  const out=new Array(TOTAL), base=new Date(Date.UTC(TODAY_UTC[0],TODAY_UTC[1],TODAY_UTC[2]));
+  out[HIST]=isoOf(base);
+  let d=new Date(base);
+  for(let i=HIST-1;i>=0;i--){do{d.setUTCDate(d.getUTCDate()-1)}while(d.getUTCDay()===0||d.getUTCDay()===6);out[i]=isoOf(d)}
+  return out;
+})();
+const dateOf=k=>DATES[k+HIST];
+function kForDate(iso){for(let i=0;i<TOTAL;i++) if(DATES[i]>=iso) return i-HIST; return null;}
+
+// ratio>1 = forward split (2 = "2-for-1"); ratio<1 = reverse split (0.1 = "1-for-10")
+const COMPANIES=[
+ {t:"APXC",name:"Apex Computing",sector:"Technology",target:188.40,mu:.0006,sigma:.018,vol:2.1e6,seed:11,events:[{k:-336,ratio:2},{k:-118,ratio:4}]},
+ {t:"NEXA",name:"Nexa Cloud",sector:"Technology",target:428.00,mu:.0007,sigma:.020,vol:9e5,seed:12,events:[]},
+ {t:"QBIT",name:"Quantabit Software",sector:"Technology",target:312.75,mu:.0007,sigma:.022,vol:1.1e6,seed:13,events:[{k:-66,ratio:2}]},
+ {t:"LMNT",name:"Lumen Networks",sector:"Technology",target:96.25,mu:.0004,sigma:.016,vol:3e6,seed:14,divY:.006,divK:-40,events:[]},
+ {t:"HRTH",name:"Hearth Foods",sector:"Consumer Staples",target:54.10,mu:.0002,sigma:.008,vol:4e6,seed:15,divY:.0075,divK:-20,events:[]},
+ {t:"GRNL",name:"GreenLeaf Grocers",sector:"Consumer Staples",target:88.50,mu:.0002,sigma:.009,vol:2.5e6,seed:16,divY:.0065,divK:-28,events:[]},
+ {t:"SKYB",name:"SkyBridge Airlines",sector:"Industrials",target:2.85,mu:-.0004,sigma:.035,vol:2e7,seed:17,events:[{k:-111,ratio:.1}]},
+ {t:"VRDN",name:"Verdant Energy",sector:"Energy",target:71.60,mu:.0003,sigma:.017,vol:5e6,seed:18,divY:.011,divK:-5,events:[]},
+ {t:"SOLR",name:"SolaraPower",sector:"Energy",target:4.10,mu:-.0003,sigma:.038,vol:1.4e7,seed:19,events:[{k:-36,ratio:.2}]},
+ {t:"MDCR",name:"MediCore Health",sector:"Health Care",target:142.30,mu:.0003,sigma:.012,vol:1.8e6,seed:20,divY:.004,divK:-33,events:[]},
+ {t:"STRM",name:"StreamLine Media",sector:"Communication",target:38.90,mu:.0001,sigma:.024,vol:6e6,seed:21,events:[]},
+ {t:"PLAY",name:"PlayPlanet Games",sector:"Communication",target:17.20,mu:.0003,sigma:.030,vol:7e6,seed:22,events:[]},
+ {t:"FRGE",name:"Forge Motors",sector:"Consumer Discretionary",target:23.45,mu:.0002,sigma:.020,vol:1.2e7,seed:23,divY:.005,divK:2,events:[{k:-96,ratio:1.5}]},
+ {t:"TRLB",name:"TrailBlazer Outdoors",sector:"Consumer Discretionary",target:45.35,mu:.0003,sigma:.019,vol:2.2e6,seed:24,divY:.003,divK:20,events:[]},
+ {t:"BLUE",name:"BlueHarbor Bank",sector:"Financials",target:63.80,mu:.0003,sigma:.013,vol:4.5e6,seed:25,divY:.0085,divK:-12,events:[]},
+ {t:"COIL",name:"Coil Utilities",sector:"Utilities",target:59.90,mu:.0002,sigma:.007,vol:2.8e6,seed:26,divY:.009,divK:-2,events:[]},
+ // ---- crypto (made-up coins). todayTarget = price today. Fractional amounts allowed. No splits or dividends. ----
+ {kind:"crypto",t:"BTRN",name:"Bitrion",sector:"Store of value",target:68420,todayTarget:true,mu:.0006,sigma:.028,vol:4.2e4,seed:31,events:[],desc:"The oldest and largest coin in this practice market. Many people treat it like digital gold: scarce, and held for the long term."},
+ {kind:"crypto",t:"ETLX",name:"Etherlux",sector:"Smart contracts",target:3350,todayTarget:true,mu:.0005,sigma:.034,vol:3.1e5,seed:32,events:[],desc:"A network where programs called smart contracts run. Its coin pays for using the network."},
+ {kind:"crypto",t:"SLVN",name:"Solvane",sector:"Smart contracts",target:162.40,todayTarget:true,mu:.0004,sigma:.046,vol:2.4e6,seed:33,events:[],desc:"A faster, cheaper smart contract network. Younger than Etherlux, so its price swings are bigger."},
+ {kind:"crypto",t:"CHLT",name:"Chainlight",sector:"Data & oracles",target:18.75,todayTarget:true,mu:.0003,sigma:.050,vol:5.5e6,seed:34,events:[],desc:"Delivers real-world data (like prices) to blockchain programs."},
+ {kind:"crypto",t:"PYRL",name:"Payrail",sector:"Payments",target:4.85,todayTarget:true,mu:.0002,sigma:.040,vol:2.2e7,seed:35,events:[],desc:"Built for sending money quickly and cheaply across borders."},
+ {kind:"crypto",t:"GMNT",name:"Gamenet",sector:"Gaming",target:7.30,todayTarget:true,mu:.0001,sigma:.055,vol:1.1e7,seed:36,events:[],desc:"A coin used for in-game items and rewards. Popularity of games moves the price a lot."},
+ {kind:"crypto",t:"DGLT",name:"Doglet",sector:"Meme",target:2.15,todayTarget:true,mu:-.0002,sigma:.075,vol:6e7,seed:37,events:[],desc:"A joke coin with no real use. Its price runs on hype, so it can jump or crash quickly. A good lesson in risk."},
+ {kind:"crypto",t:"PRTY",name:"Parity Dollar",sector:"Stablecoin",target:1.00,todayTarget:true,mu:0,sigma:.0006,vol:9e7,seed:38,events:[],desc:"Designed to stay worth $1.00. Because it barely moves, it earns little but also risks little."}
+];
+
+function genStock(c){
+  const r=mulberry32(c.seed*7919+1);
+  let p=100, volMult=1, sig=c.sigma;
+  const bars=[], events=[];
+  for(let pos=0;pos<TOTAL;pos++){
+    const k=pos-HIST, kb=pos-HIST_BASE;   // k = days from today; kb = the same day counted from the original anchor (company definitions use kb)
+    let base=p;
+    for(const e of c.events) if(e.k===kb){base=base/e.ratio;volMult*=e.ratio;events.push({k,type:"split",ratio:e.ratio});}
+    if(c.divY && (((kb-c.divK)%63)+63)%63===0){const amt=base*c.divY;base-=amt;events.push({k,type:"div",amt});}
+    sig=clamp(sig*0.96+c.sigma*0.04+Math.abs(gauss(r))*c.sigma*0.03,c.sigma*0.6,c.sigma*2.2);
+    const o=base*(1+gauss(r)*sig*0.25);
+    const cl=o*Math.exp(c.mu+gauss(r)*sig);
+    const hi=Math.max(o,cl)*(1+Math.abs(gauss(r))*sig*0.5);
+    const lo=Math.min(o,cl)*(1-Math.abs(gauss(r))*sig*0.5);
+    const v=Math.round(c.vol*volMult*(0.6+r()*0.8)*(1+Math.abs(cl/o-1)*20));
+    bars.push({o,h:hi,l:lo,c:cl,v});
+    p=cl;
+  }
+  const s=c.target/bars[c.todayTarget?HIST_BASE:HIST_BASE+REF_K].c;   // stocks: target = price on REF_K; coins: target = price today
+  for(const b of bars){b.o=Math.max(.01,r2(b.o*s));b.h=r2(b.h*s);b.l=Math.max(.01,r2(b.l*s));b.c=Math.max(.01,r2(b.c*s));
+    b.h=Math.max(b.h,b.o,b.c);b.l=Math.min(b.l,b.o,b.c);}
+  for(const e of events) if(e.type==="div") e.amt=Math.max(.01,r2(e.amt*s));
+  return {t:c.t,name:c.name,sector:c.sector,kind:c.kind||"stock",desc:c.desc||"",bars,events,divPayer:!!c.divY};
+}
+const STOCKS={}; COMPANIES.forEach(c=>{STOCKS[c.t]=genStock(c)});
+const TICKERS=COMPANIES.map(c=>c.t);
+
+const closeAt=(t,k)=>STOCKS[t].bars[k+HIST].c;
+
+// split-adjusted view of history up to simulated day `day`
+const _adjCache={};
+function adjSeries(t,day){
+  const key=t+"|"+day; if(_adjCache[key]) return _adjCache[key];
+  const st=STOCKS[t], n=HIST+day+1;
+  const f=new Array(n); let cum=1;
+  const byK={}; st.events.forEach(e=>{if(e.type==="split"&&e.k<=day) byK[e.k]=e.ratio});
+  for(let i=n-1;i>=0;i--){f[i]=cum; const k=i-HIST; if(byK[k]) cum*=byK[k];}
+  const out={o:[],h:[],l:[],c:[],v:[],dates:[],f};
+  for(let i=0;i<n;i++){const b=st.bars[i],ff=f[i];
+    out.o.push(b.o/ff);out.h.push(b.h/ff);out.l.push(b.l/ff);out.c.push(b.c/ff);out.v.push(Math.round(b.v*ff));out.dates.push(DATES[i]);}
+  _adjCache[key]=out; return out;
+}
+
+function ratioLabel(r){
+  for(let q=1;q<=10;q++){const p=r*q; if(Math.abs(p-Math.round(p))<1e-9&&Math.round(p)>=1) return Math.round(p)+"-for-"+q;}
+  return r+":1";
+}
+
+/* ---------- account logic ---------- */
+function newUser(name,pwHash,start){
+  if(start==null) start=0;   // accounts always live on today (k = 0)
+  return {name,pw:pwHash,cash:START_CASH,start,day:start,pos:{},tx:[],eq:[START_CASH],nextId:1,orders:[],short:{},profile:{semester:"",grade:"",period:""},email:"",theme:"light",role:"student",school:"",teacher:""};
+}
+const shortVal=(u,day)=>r2(Object.keys(u.short||{}).reduce((s,t)=>s+u.short[t].sh*closeAt(t,day),0));
+const equityAt=(u,day)=>r2(u.cash+Object.keys(u.pos).reduce((s,t)=>s+u.pos[t].sh*closeAt(t,day),0)-shortVal(u,day));
+function logTx(u,o){u.tx.push(Object.assign({id:u.nextId++,k:u.day,date:dateOf(u.day)},o));}
+
+const r6=x=>Math.round(x*1e6)/1e6, floor6=x=>Math.floor(x*1e6+1e-9)/1e6;
+const isCrypto=t=>STOCKS[t].kind==="crypto";
+const fmtNum=q=>r6(q).toFixed(6).replace(/0+$/,"").replace(/\.$/,"");
+const qtyOf=(t,q)=>isCrypto(t)?fmtNum(q)+" "+t:q+" share"+(q===1?"":"s")+" of "+t;
+const usd=n=>"$"+Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+// short selling: you keep COLLAT x the current value of your shorts as collateral (the sale proceeds plus 50% of your own cash).
+// A margin call closes your shorts if your account value falls below MAINT x their value.
+const COLLAT=1.5, MAINT=0.25;
+const collateral=u=>r2(COLLAT*shortVal(u,u.day));
+const availCash=u=>r2(u.cash-collateral(u)-u.orders.filter(o=>o.side==="BUY").reduce((x,o)=>x+o.sh*o.limit,0)-u.orders.filter(o=>o.side==="SHORT").reduce((x,o)=>x+(COLLAT-1)*o.sh*o.limit,0));
+const heldForOrders=u=>r2(u.cash-collateral(u)-availCash(u));
+const reservedCover=(u,t)=>r6(u.orders.filter(o=>o.side==="COVER"&&o.t===t).reduce((x,o)=>x+o.sh,0));
+const availShort=(u,t)=>r6((u.short[t]?u.short[t].sh:0)-reservedCover(u,t));
+const SIDE_WORD={BUY:"buy",SELL:"sell",SHORT:"short-sell",COVER:"buy-to-cover"};
+const SIDE_LABEL={BUY:"Buy",SELL:"Sell",SHORT:"Short",COVER:"Cover"};
+const reservedShares=(u,t)=>r6(u.orders.filter(o=>o.side==="SELL"&&o.t===t).reduce((x,o)=>x+o.sh,0));
+const availShares=(u,t)=>r6((u.pos[t]?u.pos[t].sh:0)-reservedShares(u,t));
+// stocks: whole shares. crypto: any amount up to 6 decimals, at least $1 per order (selling a whole position is always OK)
+function qtyErr(t,q,price,full){
+  if(!(q>0)||!isFinite(q)) return isCrypto(t)?"Enter how much you want (more than zero).":"Enter a whole number of shares (1 or more).";
+  if(isCrypto(t)){
+    if(Math.abs(r6(q)-q)>1e-12) return "Crypto can be split into at most 6 decimal places.";
+    if(!full&&q*price<1-1e-9) return "The smallest crypto order is $1.00.";
+  } else if(!Number.isInteger(q)) return "Enter a whole number of shares (1 or more).";
+  return null;
+}
+
+// acquisition info for tax forms: date acquired ("Various" if bought on several days) and holding period.
+// Holding period uses the most recent purchase, so a sale counts as long-term only if every purchase is over a year old.
+function acqInfo(p,saleK){
+  if(!p||p.first===undefined) return {acq:"Various",term:"S"};
+  const ref=p.varied?p.lastK:p.first;
+  const days=(Date.parse(dateOf(saleK))-Date.parse(dateOf(ref)))/864e5;
+  return {acq:p.varied?"Various":dateOf(p.first),term:days>365?"L":"S"};
+}
+function execBuy(u,t,q,price,extra){
+  const cost=r2(q*price); u.cash=r2(u.cash-cost);
+  const p=u.pos[t]||(u.pos[t]={sh:0,cost:0});
+  if(p.first===undefined){p.first=u.day;p.varied=false;} else if(u.day!==p.first) p.varied=true;
+  p.lastK=u.day;
+  p.sh=r6(p.sh+q); p.cost=r2(p.cost+cost);
+  logTx(u,Object.assign({type:"BUY",t,sh:q,price,amount:-cost},extra||{}));
+  u.eq[u.day-u.start]=equityAt(u,u.day);
+}
+function execSell(u,t,q,price,extra){
+  const p=u.pos[t], proceeds=r2(q*price), avg=p.cost/p.sh, basis=r2(avg*q), pl=r2(proceeds-basis), ai=acqInfo(p,u.day);
+  u.cash=r2(u.cash+proceeds); p.sh=r6(p.sh-q); p.cost=r2(p.cost-basis);
+  if(p.sh<=1e-9) delete u.pos[t];
+  logTx(u,Object.assign({type:"SELL",t,sh:q,price,amount:proceeds,avgCost:r2(avg),basis,pl,plPct:basis?pl/basis:0,acq:ai.acq,term:ai.term},extra||{}));
+  u.eq[u.day-u.start]=equityAt(u,u.day);
+  return pl;
+}
+function execShort(u,t,q,price,extra){
+  const got=r2(q*price), p=u.short[t]||(u.short[t]={sh:0,proceeds:0});
+  if(p.first===undefined){p.first=u.day;p.varied=false;} else if(u.day!==p.first) p.varied=true;
+  p.sh=r6(p.sh+q); p.proceeds=r2(p.proceeds+got); u.cash=r2(u.cash+got);
+  logTx(u,Object.assign({type:"SHORT",t,sh:q,price,amount:got},extra||{}));
+  u.eq[u.day-u.start]=equityAt(u,u.day);
+}
+function execCover(u,t,q,price,extra){
+  const p=u.short[t], cost=r2(q*price), whole=Math.abs(p.sh-q)<1e-9;
+  const part=whole?p.proceeds:r2(p.proceeds*q/p.sh), pl=r2(part-cost), avg=r2(part/q), sd=p.varied?"Various":dateOf(p.first);
+  u.cash=r2(u.cash-cost); p.sh=r6(p.sh-q); p.proceeds=r2(p.proceeds-part);
+  if(p.sh<=1e-9) delete u.short[t];
+  logTx(u,Object.assign({type:"COVER",t,sh:q,price,amount:-cost,avgShort:avg,proceeds:part,basis:cost,pl,plPct:part?pl/part:0,shortDate:sd,acq:dateOf(u.day),term:"S"},extra||{}));
+  u.eq[u.day-u.start]=equityAt(u,u.day);
+  return pl;
+}
+const priceTxt=(t,p)=>isCrypto(t)?usd(p)+" each":"$"+p.toFixed(2);
+
+function buy(u,t,q){
+  q=Number(q);
+  const price=closeAt(t,u.day), e=qtyErr(t,q,price);
+  if(e) return {ok:false,msg:e};
+  if(u.short[t]) return {ok:false,msg:"You are short "+t+". Use the Cover tab to buy those shares back first."};
+  const cost=r2(q*price), av=availCash(u), held=heldForOrders(u);
+  if(cost>av+1e-9) return {ok:false,msg:"Not enough cash: that costs "+usd(cost)+" but you have "+usd(av)+" available to spend"+(held>0?" ("+usd(held)+" is held for your open buy orders)":"")+"."};
+  execBuy(u,t,q,price);
+  return {ok:true,msg:"Bought "+qtyOf(t,q)+" at "+priceTxt(t,price)+(isCrypto(t)?" (total "+usd(cost)+")":"")+"."};
+}
+function sell(u,t,q){
+  q=Number(q);
+  const own=u.pos[t]?u.pos[t].sh:0;
+  if(own<=1e-9) return {ok:false,msg:"You don't own any "+t+"."};
+  const price=closeAt(t,u.day), av=availShares(u,t), res=reservedShares(u,t);
+  const e=qtyErr(t,q,price,Math.abs(q-av)<1e-9); if(e) return {ok:false,msg:e};
+  if(q>av+1e-9) return {ok:false,msg:"You can sell up to "+qtyOf(t,av)+(res?" ("+fmtNum(res)+" already set aside for open sell orders)":"")+"."};
+  const pl=execSell(u,t,q,price);
+  return {ok:true,msg:"Sold "+qtyOf(t,q)+" at "+priceTxt(t,price)+" — "+(pl>=0?"profit":"loss")+" of "+usd(Math.abs(pl))+"."};
+}
+
+function shortSell(u,t,q){
+  q=Number(q);
+  if(isCrypto(t)) return {ok:false,msg:"Crypto can't be shorted in Schrute Bucks. Shorting works for stocks only."};
+  if(!Number.isInteger(q)||q<1) return {ok:false,msg:"Enter a whole number of shares (1 or more)."};
+  if(u.pos[t]&&u.pos[t].sh>1e-9) return {ok:false,msg:"You own "+t+" shares. Sell them first; you can't own and be short the same stock."};
+  const price=closeAt(t,u.day), need=r2((COLLAT-1)*q*price), av=availCash(u);
+  if(need>av+1e-9) return {ok:false,msg:"Not enough cash for collateral. Shorting "+q+" share"+(q>1?"s":"")+" ("+usd(q*price)+") means keeping "+usd(COLLAT*q*price)+" as collateral. The sale covers most of it, so you need "+usd(need)+" of your own available cash and you have "+usd(av)+"."};
+  execShort(u,t,q,price);
+  return {ok:true,msg:"Shorted "+q+" share"+(q>1?"s":"")+" of "+t+" at $"+price.toFixed(2)+". You received "+usd(q*price)+", but it stays locked as collateral until you cover. You make money if "+t+" falls and lose money if it rises."};
+}
+function cover(u,t,q){
+  q=Number(q);
+  const p=u.short[t];
+  if(!p) return {ok:false,msg:"You are not short any "+t+"."};
+  if(!Number.isInteger(q)||q<1) return {ok:false,msg:"Enter a whole number of shares (1 or more)."};
+  const price=closeAt(t,u.day), av=availShort(u,t), res=reservedCover(u,t);
+  if(q>av+1e-9) return {ok:false,msg:"You can cover up to "+av+" share"+(av===1?"":"s")+(res?" ("+res+" already set aside for open cover orders)":"")+"."};
+  const cost=r2(q*price);
+  if(cost>u.cash+1e-9) return {ok:false,msg:"Buying them back costs "+usd(cost)+" but you only have "+usd(u.cash)+" in cash."};
+  const pl=execCover(u,t,q,price);
+  return {ok:true,msg:"Bought back "+q+" share"+(q>1?"s":"")+" of "+t+" at $"+price.toFixed(2)+" — "+(pl>=0?"profit":"loss")+" of "+usd(Math.abs(pl))+"."};
+}
+function placeShortLimit(u,t,side,q,limit){
+  q=Number(q); limit=Number(limit);
+  if(!(limit>=0.01)) return {ok:false,msg:"Enter the price you want, like 95.50."};
+  limit=r2(limit);
+  if(isCrypto(t)) return {ok:false,msg:"Crypto can't be shorted in Schrute Bucks. Shorting works for stocks only."};
+  if(!Number.isInteger(q)||q<1) return {ok:false,msg:"Enter a whole number of shares (1 or more)."};
+  const px=closeAt(t,u.day);
+  if(side==="SHORT"){
+    if(u.pos[t]&&u.pos[t].sh>1e-9) return {ok:false,msg:"You own "+t+" shares. Sell them first; you can't own and be short the same stock."};
+    if(limit<=px){const r=shortSell(u,t,q); if(r.ok) r.msg+=" Your limit ("+usd(limit)+") was at or below the current price, so it filled right away."; return r;}
+    const need=r2((COLLAT-1)*q*limit), av=availCash(u);
+    if(need>av+1e-9) return {ok:false,msg:"Not enough cash for collateral: if this order fills you need up to "+usd(need)+" of your own cash and you have "+usd(av)+" available."};
+  } else {
+    if(!u.short[t]) return {ok:false,msg:"You are not short any "+t+"."};
+    if(limit>=px){const r=cover(u,t,q); if(r.ok) r.msg+=" Your limit ("+usd(limit)+") was at or above the current price, so it filled right away."; return r;}
+    const av=availShort(u,t);
+    if(q>av+1e-9) return {ok:false,msg:"You can set aside up to "+av+" share"+(av===1?"":"s")+" for a new cover order."};
+  }
+  const o={id:u.nextId++,t,side,sh:q,limit,k:u.day,date:dateOf(u.day)};
+  u.orders.push(o);
+  logTx(u,{type:"ORDER",t,sh:q,price:limit,amount:0,side});
+  return {ok:true,msg:(side==="SHORT"?"Short-sell order placed: "+q+" share"+(q>1?"s":"")+" of "+t+" when the price rises to "+usd(limit)+" or higher.":"Cover order placed: buy back "+q+" share"+(q>1?"s":"")+" of "+t+" when the price falls to "+usd(limit)+" or lower.")+" It stays open until it fills or you cancel."};
+}
+// limit order: BUY waits for price <= limit, SELL waits for price >= limit
+function placeLimit(u,t,side,q,limit){
+  if(side==="SHORT"||side==="COVER") return placeShortLimit(u,t,side,q,limit);
+  if(side==="BUY"&&u.short[t]) return {ok:false,msg:"You are short "+t+". Use the Cover tab to buy those shares back first."};
+  q=Number(q); limit=Number(limit);
+  if(!(limit>=0.01)) return {ok:false,msg:"Enter the price you want, like 95.50."};
+  limit=r2(limit);
+  const px=closeAt(t,u.day), av0=availShares(u,t);
+  const e=qtyErr(t,q,limit,side==="SELL"&&Math.abs(q-av0)<1e-9); if(e) return {ok:false,msg:e};
+  if(side==="BUY"){
+    if(limit>=px){const r=buy(u,t,q); if(r.ok) r.msg+=" Your limit ("+usd(limit)+") was at or above the current price, so it filled right away."; return r;}
+    const need=r2(q*limit), av=availCash(u);
+    if(need>av+1e-9) return {ok:false,msg:"Not enough cash: if this order fills it costs up to "+usd(need)+" and you have "+usd(av)+" available to spend."};
+  } else {
+    if((u.pos[t]?u.pos[t].sh:0)<=1e-9) return {ok:false,msg:"You don't own any "+t+"."};
+    if(limit<=px){const r=sell(u,t,q); if(r.ok) r.msg+=" Your limit ("+usd(limit)+") was at or below the current price, so it filled right away."; return r;}
+    if(q>av0+1e-9) return {ok:false,msg:"You can set aside up to "+qtyOf(t,av0)+" for a new sell order."};
+  }
+  const o={id:u.nextId++,t,side,sh:q,limit,k:u.day,date:dateOf(u.day)};
+  u.orders.push(o);
+  logTx(u,{type:"ORDER",t,sh:q,price:limit,amount:0,side});
+  return {ok:true,msg:(side==="BUY"?"Buy":"Sell")+" order placed: "+qtyOf(t,q)+" when the price "+(side==="BUY"?"falls to "+usd(limit)+" or lower.":"rises to "+usd(limit)+" or higher.")+" It stays open until it fills or you cancel it."};
+}
+function cancelOrder(u,id){
+  const i=u.orders.findIndex(o=>o.id===id);
+  if(i<0) return {ok:false,msg:"That order is already gone."};
+  const o=u.orders.splice(i,1)[0];
+  logTx(u,{type:"CANCEL",t:o.t,sh:o.sh,price:o.limit,amount:0,side:o.side});
+  return {ok:true,msg:"Cancelled your "+SIDE_WORD[o.side]+" order for "+qtyOf(o.t,o.sh)+" at "+usd(o.limit)+"."};
+}
+
+// margin call: if your account value drops below MAINT x the value of your shorts, they are bought back automatically
+function marginCall(u,notes){
+  const sv=shortVal(u,u.day); if(sv<=0) return;
+  if(equityAt(u,u.day)>=MAINT*sv-1e-9) return;
+  const px=t=>closeAt(t,u.day);
+  const order=Object.keys(u.short).sort((a,b)=>u.short[b].sh*px(b)-u.short[a].sh*px(a));
+  for(const t of order){
+    let p=u.short[t],price=px(t),cost=r2(p.sh*price);
+    if(cost>u.cash+1e-9){
+      for(const tl of Object.keys(u.pos).sort((a,b)=>u.pos[b].sh*px(b)-u.pos[a].sh*px(a))){
+        if(cost<=u.cash+1e-9) break;
+        const sh=u.pos[tl].sh,pl=execSell(u,tl,sh,px(tl),{via:"margin"});
+        notes.push({t:tl,kind:"margin",text:"Margin call: to pay for buying back your short, your "+tl+" shares were sold at $"+px(tl).toFixed(2)+"."});
+      }
+    }
+    const q=cost<=u.cash+1e-9?p.sh:Math.floor(u.cash/price+1e-9);
+    if(q<1) continue;
+    const pl=execCover(u,t,q,price,{via:"margin"});
+    notes.push({t,kind:"margin",text:"Margin call: "+t+" rose so much that your account value fell too low to keep the short open. "+q+" share"+(q>1?"s":"")+" were bought back automatically at $"+price.toFixed(2)+" — a "+(pl>=0?"profit":"loss")+" of $"+Math.abs(pl).toFixed(2)+"."});
+  }
+  // drop orders that no longer make sense
+  for(const o of u.orders.slice()){
+    const bad=(o.side==="COVER"&&availShort(u,o.t)<0)||(o.side==="COVER"&&!u.short[o.t])||(o.side==="SELL"&&(!u.pos[o.t]||u.pos[o.t].sh+1e-9<o.sh));
+    if(bad){u.orders.splice(u.orders.indexOf(o),1);logTx(u,{type:"CANCEL",t:o.t,sh:o.sh,price:o.limit,amount:0,side:o.side});}
+  }
+}
+const TODAY_ISO0=()=>DATES[HIST];
+function advance(u,n){
+  const notes=[];
+  for(let i=0;i<n&&u.day<0;i++){
+    u.day++;
+    const k=u.day;
+    // open orders are adjusted for any split happening today (like a real broker does)
+    for(const o of u.orders.slice()){
+      for(const e of STOCKS[o.t].events.filter(x=>x.k===k&&x.type==="split")){
+        const oldSh=o.sh,oldL=o.limit;
+        o.sh=Math.floor(o.sh*e.ratio+1e-9); o.limit=r2(o.limit/e.ratio);
+        if(o.sh<1){u.orders.splice(u.orders.indexOf(o),1);logTx(u,{type:"CANCEL",t:o.t,sh:oldSh,price:oldL,amount:0,side:o.side});
+          notes.push({t:o.t,kind:"order",text:"Your open "+SIDE_WORD[o.side]+" order for "+o.t+" was cancelled because the "+ratioLabel(e.ratio)+" reverse split left it with less than one whole share."});break;}
+        notes.push({t:o.t,kind:"order",text:"Your open "+SIDE_WORD[o.side]+" order for "+o.t+" was adjusted for the "+ratioLabel(e.ratio)+(e.ratio<1?" reverse":"")+" split: "+oldSh+" share"+(oldSh>1?"s":"")+" at $"+oldL.toFixed(2)+" became "+o.sh+" share"+(o.sh>1?"s":"")+" at $"+o.limit.toFixed(2)+"."});
+      }
+    }
+    for(const t of Object.keys(u.short)){
+      for(const e of STOCKS[t].events.filter(x=>x.k===k)){
+        const p=u.short[t]; if(!p) continue;
+        if(e.type==="div"){
+          const amt=r2(p.sh*e.amt); u.cash=r2(u.cash-amt);
+          logTx(u,{type:"SDIV",t,sh:p.sh,price:e.amt,amount:-amt});
+          notes.push({t,kind:"div",text:t+" paid a dividend of $"+e.amt.toFixed(2)+" per share. Because you are short "+p.sh+" share"+(p.sh>1?"s":"")+", you owe that dividend to the person you borrowed them from, so $"+amt.toFixed(2)+" was taken from your cash."});
+        } else {
+          const before=p.sh, after=before*e.ratio, whole=Math.floor(after+1e-9), frac=after-whole, price=closeAt(t,k);
+          logTx(u,{type:"SPLIT",t,sh:whole,price,amount:0,note:ratioLabel(e.ratio)+(e.ratio<1?" reverse split":" split")+" (short): "+before+" → "+whole+" shares"});
+          let extra="";
+          if(frac>1e-9){
+            const cost=r2(frac*price), part=r2(p.proceeds*frac/after), pl=r2(part-cost);
+            u.cash=r2(u.cash-cost); p.proceeds=r2(p.proceeds-part);
+            logTx(u,{type:"COVER",t,sh:r2(frac*1e4)/1e4,price,amount:-cost,avgShort:r2(part/frac),proceeds:part,basis:cost,pl,plPct:part?pl/part:0,shortDate:p.varied?"Various":dateOf(p.first),acq:dateOf(k),term:"S",note:"Leftover fraction of a share closed in cash"});
+            extra=" The leftover fraction of a share ("+frac.toFixed(2)+") was closed out in cash: $"+cost.toFixed(2)+".";
+          }
+          p.sh=whole; if(p.sh===0) delete u.short[t];
+          notes.push({t,kind:e.ratio>1?"split":"reverse",text:t+" did a "+ratioLabel(e.ratio)+(e.ratio<1?" reverse":"")+" split. Your short of "+before+" share"+(before>1?"s":"")+" became "+whole+" share"+(whole===1?"":"s")+" and the price changed to match, so your short is worth the same."+extra});
+        }
+      }
+    }
+    for(const t of Object.keys(u.pos)){
+      const evs=STOCKS[t].events.filter(e=>e.k===k);
+      for(const e of evs){
+        const p=u.pos[t]; if(!p) continue;
+        if(e.type==="div"){
+          const amt=r2(p.sh*e.amt); u.cash=r2(u.cash+amt);
+          logTx(u,{type:"DIV",t,sh:p.sh,price:e.amt,amount:amt});
+          notes.push({t,kind:"div",text:t+" paid a dividend of $"+e.amt.toFixed(2)+" per share. You owned "+p.sh+" share"+(p.sh>1?"s":"")+", so $"+amt.toFixed(2)+" of cash landed in your account. (The stock price usually dips by about the dividend on this day.)"});
+        } else {
+          const before=p.sh, after=before*e.ratio, whole=Math.floor(after+1e-9), frac=after-whole;
+          const price=closeAt(t,k), prev=closeAt(t,k-1);
+          logTx(u,{type:"SPLIT",t,sh:whole,price,amount:0,note:ratioLabel(e.ratio)+(e.ratio<1?" reverse split":" split")+": "+before+" → "+whole+" shares"});
+          p.sh=whole;
+          let extra="";
+          if(frac>1e-9){
+            const cashLieu=r2(frac*price), basisFrac=r2(p.cost*frac/after), pl=r2(cashLieu-basisFrac);
+            u.cash=r2(u.cash+cashLieu); p.cost=r2(p.cost-basisFrac);
+            logTx(u,{type:"LIEU",t,sh:r2(frac*1e4)/1e4,price,amount:cashLieu,basis:basisFrac,pl,plPct:basisFrac?pl/basisFrac:0,note:"Cash paid for the leftover fraction of a share",acq:acqInfo(p,k).acq,term:acqInfo(p,k).term});
+            extra=" The leftover fraction of a share ("+frac.toFixed(2)+") was paid out in cash: $"+cashLieu.toFixed(2)+".";
+          }
+          if(p.sh===0) delete u.pos[t];
+          if(e.ratio>1) notes.push({t,kind:"split",text:t+" did a "+ratioLabel(e.ratio)+" stock split. Your "+before+" share"+(before>1?"s":"")+" became "+whole+", and the price fell from about $"+prev.toFixed(2)+" to about $"+price.toFixed(2)+". The company is cut into more, cheaper slices — your total value does not change."+extra});
+          else notes.push({t,kind:"reverse",text:t+" did a "+ratioLabel(e.ratio)+" reverse split. Your "+before+" share"+(before>1?"s":"")+" became "+whole+", and the price jumped from about $"+prev.toFixed(2)+" to about $"+price.toFixed(2)+". Fewer, pricier slices — your total value does not change. Companies often do this when a share price has become very low."+extra});
+        }
+      }
+    }
+    // fill open limit orders using today's low / high (orders placed earlier, oldest first)
+    for(const o of u.orders.slice()){
+      const bar=STOCKS[o.t].bars[k+HIST]; let fp=null;
+      if(o.side==="BUY"&&bar.l<=o.limit) fp=Math.min(o.limit,bar.o);
+      if(o.side==="SELL"&&bar.h>=o.limit) fp=Math.max(o.limit,bar.o);
+      if(o.side==="SHORT"&&bar.h>=o.limit) fp=Math.max(o.limit,bar.o);
+      if(o.side==="COVER"&&bar.l<=o.limit) fp=Math.min(o.limit,bar.o);
+      if(fp==null) continue;
+      u.orders.splice(u.orders.indexOf(o),1);
+      if(o.side==="BUY"){
+        if(u.short[o.t]){notes.push({t:o.t,kind:"order",text:"Your buy order for "+o.t+" was cancelled because you are short that stock."});continue;}
+        if(r2(o.sh*fp)>u.cash+1e-9){notes.push({t:o.t,kind:"order",text:"Your buy order for "+o.t+" could not fill because there wasn't enough cash."});continue;}
+        execBuy(u,o.t,o.sh,fp,{via:"limit",limit:o.limit});
+        notes.push({t:o.t,kind:"fill",text:"Your order to buy "+qtyOf(o.t,o.sh)+" at $"+o.limit.toFixed(2)+" or lower was filled at $"+fp.toFixed(2)+"."});
+      } else if(o.side==="SELL"){
+        const pos=u.pos[o.t];
+        if(!pos||pos.sh+1e-9<o.sh){notes.push({t:o.t,kind:"order",text:"Your sell order for "+o.t+" was cancelled because you no longer own enough shares."});continue;}
+        const pl=execSell(u,o.t,o.sh,fp,{via:"limit",limit:o.limit});
+        notes.push({t:o.t,kind:"fill",text:"Your order to sell "+qtyOf(o.t,o.sh)+" at $"+o.limit.toFixed(2)+" or higher was filled at $"+fp.toFixed(2)+" — "+(pl>=0?"a profit":"a loss")+" of $"+Math.abs(pl).toFixed(2)+"."});
+      } else if(o.side==="SHORT"){
+        if(u.pos[o.t]&&u.pos[o.t].sh>1e-9){notes.push({t:o.t,kind:"order",text:"Your short-sell order for "+o.t+" was cancelled because you own that stock."});continue;}
+        if(r2((COLLAT-1)*o.sh*fp)>availCash(u)+1e-9){notes.push({t:o.t,kind:"order",text:"Your short-sell order for "+o.t+" could not fill because there wasn't enough cash for collateral."});continue;}
+        execShort(u,o.t,o.sh,fp,{via:"limit",limit:o.limit});
+        notes.push({t:o.t,kind:"fill",text:"Your order to short "+o.sh+" share"+(o.sh>1?"s":"")+" of "+o.t+" at $"+o.limit.toFixed(2)+" or higher was filled at $"+fp.toFixed(2)+". The money is held as collateral until you cover."});
+      } else {
+        const sp=u.short[o.t];
+        if(!sp||sp.sh+1e-9<o.sh){notes.push({t:o.t,kind:"order",text:"Your cover order for "+o.t+" was cancelled because you are no longer short enough shares."});continue;}
+        if(r2(o.sh*fp)>u.cash+1e-9){notes.push({t:o.t,kind:"order",text:"Your cover order for "+o.t+" could not fill because there wasn't enough cash."});continue;}
+        const pl=execCover(u,o.t,o.sh,fp,{via:"limit",limit:o.limit});
+        notes.push({t:o.t,kind:"fill",text:"Your order to buy back "+o.sh+" share"+(o.sh>1?"s":"")+" of "+o.t+" at $"+o.limit.toFixed(2)+" or lower was filled at $"+fp.toFixed(2)+" — "+(pl>=0?"a profit":"a loss")+" of $"+Math.abs(pl).toFixed(2)+"."});
+      }
+    }
+    marginCall(u,notes);
+    u.eq[k-u.start]=equityAt(u,k);
+  }
+  return notes;
+}
+
+function stats(u){
+  const day=u.day;
+  let holdings=0,cost=0;
+  for(const t in u.pos){holdings+=u.pos[t].sh*closeAt(t,day);cost+=u.pos[t].cost;}
+  holdings=r2(holdings);
+  const sv=shortVal(u,day); let shortPL=0;
+  for(const t in u.short) shortPL+=u.short[t].proceeds-u.short[t].sh*closeAt(t,day);
+  shortPL=r2(shortPL);
+  const total=r2(u.cash+holdings-sv);
+  const realized=r2(u.tx.filter(x=>x.type==="SELL"||x.type==="LIEU"||x.type==="COVER").reduce((s,x)=>s+x.pl,0)+u.tx.filter(x=>x.type==="SDIV").reduce((s,x)=>s+x.amount,0));
+  const dividends=r2(u.tx.filter(x=>x.type==="DIV").reduce((s,x)=>s+x.amount,0));
+  const unrealized=r2(holdings-cost+shortPL);
+  return {holdings,cost:r2(cost),shortVal:sv,shortPL,collateral:collateral(u),total,realized,dividends,unrealized,ret:r2(total-START_CASH),retPct:(total-START_CASH)/START_CASH};
+}
+//#ENGINE-END
+</script>
+<script>
+/* ================= APP ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=(n,d=2)=>(n<0?"-":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=2)=>(x>0?"+":x<0?"−":"")+Math.abs(x*100).toFixed(d)+"%";
+const sgnMoney=n=>(n>0?"+":n<0?"−":"")+"$"+Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const cls=x=>x>0?"pos":x<0?"neg":"";
+const isCr=t=>!!(STOCKS[t]&&STOCKS[t].kind==="crypto");
+const clsA=(x,t)=>isCr(t)?(x>0?"cpos":x<0?"cneg":""):cls(x);   // crypto: blue up / purple down; stocks: green / red
+const kindTag=t=>isCr(t)?`<span class="tag cr">Crypto</span>`:"";
+let CUPC="#2e94ee",CDNC="#9055dc";
+const arrow=x=>x>0?"▲ ":x<0?"▼ ":"";
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fdate(iso,short){const [y,m,d]=iso.split("-").map(Number);return short?MON[m-1]+" "+d:MON[m-1]+" "+d+", "+y}
+function fvol(v){return v>=1e6?(v/1e6).toFixed(2)+"M":v>=1e3?(v/1e3).toFixed(0)+"K":String(v)}
+
+/* ---------- storage (best-effort; this is a prototype) ---------- */
+let DB={users:{},current:null};
+try{const raw=localStorage.getItem("marketlab_v3"); if(raw) DB=JSON.parse(raw);}catch(e){}
+Object.values(DB.users).forEach(u=>{if(!u.short)u.short={};if(!u.profile)u.profile={semester:"",grade:"",period:""};if(u.email===undefined)u.email="";if(!u.theme)u.theme="light";if(!u.role)u.role="student";if(u.school===undefined)u.school="";if(u.teacher===undefined)u.teacher="";});
+if(!DB.schools||!DB.schools.length) DB.schools=[{id:"rlc",name:"Round Lake Charter"}];
+// Bring saved accounts up to today. Day numbers are counted back from today, so when today moves forward every saved day number moves back by the same amount.
+// Then each account is advanced day by day (orders fill, dividends and splits apply, the value history is recorded), exactly like it would be on real days.
+(function rollForward(){
+  const was=DB.asof||OLD_TODAY_ISO; if(was===TODAY_ISO0()) return;
+  const kOld=kForDate(was); if(kOld==null){DB.asof=TODAY_ISO0();return;}
+  const sh=-kOld; DB.asof=TODAY_ISO0(); if(sh<=0) return;
+  Object.values(DB.users).forEach(u=>{
+    u.start-=sh;u.day-=sh;
+    (u.tx||[]).forEach(x=>{if(typeof x.k==="number")x.k-=sh;});
+    (u.orders||[]).forEach(o=>{if(typeof o.k==="number")o.k-=sh;});
+    Object.values(u.pos||{}).forEach(p=>{if(p.first!==undefined)p.first-=sh;if(p.lastK!==undefined)p.lastK-=sh;});
+    Object.values(u.short||{}).forEach(p=>{if(p.first!==undefined)p.first-=sh;if(p.lastK!==undefined)p.lastK-=sh;});
+    u.rollNotes=advance(u,sh);
+  });
+  save();
+})();
+// demo staff accounts (the live app would create these on the server). Each person can change their password in Account Settings.
+(function seedStaff(){
+  const mk=(name,pw,role,school)=>{const k=name.toLowerCase();if(!DB.users[k]){const u=newUser(name,hashPw(pw),0);u.role=role;u.school=school;DB.users[k]=u;}};
+  mk("sysadmin","schrute-sys","sysadmin","");
+  mk("RLC Admin","schrute-admin","admin","rlc");
+  mk("Mr. Miller","schrute-miller","teacher","rlc");
+})();
+function save(){try{localStorage.setItem("marketlab_v3",JSON.stringify(DB));}catch(e){}}
+function hashPw(s){let h=5381;const x="ml:"+s;for(let i=0;i<x.length;i++)h=((h<<5)+h+x.charCodeAt(i))|0;return String(h)}
+
+const S={delUser:null,editSchool:null,delSchool:null,pick:null,mm:null,pfSchool:"ALL",pfRole:"ALL",pfTeacher:"ALL",pfQ:"",setMsg:null,nIdx:"ALL",nType:"ALL",nT:"ALL",nShow:12,forms:{},fType:"ALL",cmode:"usd",fSector:"ALL",fDiv:"ALL",pMin:"",pMax:"",sort:"default",asOf:null,viewId:"now",viewMsg:"",view:"market",sel:null,range:"6M",ctype:"candle",q:"",notes:[],msg:null,tradeQty:"1",side:"buy",otype:"market",limit:"",authMode:"home",su:{name:"",school:"",teacher:"",sem:"",period:""},authErr:"",resetArm:false,hist:{type:"ALL",t:"ALL"}};
+let USER=null, DL=null;
+if(window.claude&&claude.use){claude.use("downloads").then(d=>{DL=d;if(S.view==="report")render()}).catch(()=>{});}
+Object.values(DB.users).forEach(x=>{if(!x.orders)x.orders=[];});
+if(DB.current&&DB.users[DB.current]) USER=DB.users[DB.current];
+
+/* ---------- charts ---------- */
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const m=x/p;return(m<1.5?1:m<3?2:m<7?5:10)*p}
+let UPC="#008a17",DNC="#ec4647",LINEC="#257de0";
+let TH={grid:"#eceff4",txt:"#5b6270",bg:"#ffffff",ink:"#191919"};
+function applyTheme(t){
+  t=t==="dark"?"dark":"light";
+  document.documentElement.setAttribute("data-theme",t);
+  if(t==="dark"){UPC="#34d058";DNC="#ff5a5b";LINEC="#5aa5f5";CUPC="#5ab4ff";CDNC="#b184f0";TH={grid:"#273141",txt:"#9ba6b6",bg:"#171e29",ink:"#e9edf3"};}
+  else{UPC="#008a17";DNC="#ec4647";LINEC="#257de0";CUPC="#2e94ee";CDNC="#9055dc";TH={grid:"#eceff4",txt:"#5b6270",bg:"#ffffff",ink:"#191919"};}
+}
+function savedTheme(){try{return localStorage.getItem("sb_theme")||"light"}catch(e){return "light"}}
+function drawChart(el,cfg){
+  const W=Math.max(300,el.clientWidth||600),H=cfg.ht||340;
+  const ml=8,mr=cfg.mr||56,mt=14,mb=24,volH=cfg.v?52:0,gap=cfg.v?10:0;
+  const pw=W-ml-mr,ph=H-mt-mb-volH-gap,n=cfg.c.length;
+  const candle=cfg.kind==="candle";
+  let lo=Infinity,hi=-Infinity;
+  for(let i=0;i<n;i++){lo=Math.min(lo,candle?cfg.l[i]:cfg.c[i]);hi=Math.max(hi,candle?cfg.h[i]:cfg.c[i]);}
+  if(cfg.ref!=null){lo=Math.min(lo,cfg.ref);hi=Math.max(hi,cfg.ref);}
+  (cfg.orders||[]).forEach(o=>{lo=Math.min(lo,o.price);hi=Math.max(hi,o.price);});
+  let pad=(hi-lo)*0.08; if(!pad) pad=Math.max(1,hi*0.02);
+  lo-=pad;hi+=pad; if(lo<0) lo=0;
+  const X=i=>ml+(i+.5)*pw/n, Y=v=>mt+ph*(1-(v-lo)/(hi-lo));
+  const step=niceStep((hi-lo)/4), dec=step>=1?0:step>=.1?2:3;
+  const pre=cfg.prefix||"$";
+  let g="";
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){
+    const y=Y(v);
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${TH.grid}" stroke-width="1"/><text x="${W-mr+6}" y="${(y+4).toFixed(1)}" font-size="11" fill="${TH.txt}">${pre}${v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})}</text>`;
+  }
+  const longR=n>130;
+  const nt=Math.min(5,n);
+  for(let j=0;j<nt;j++){
+    const i=nt===1?0:Math.round(j*(n-1)/(nt-1));
+    const [y,m,d]=cfg.dates[i].split("-").map(Number);
+    const lab=longR?MON[m-1]+" '"+String(y).slice(2):MON[m-1]+" "+d;
+    const anchor=j===0&&nt>1?"start":j===nt-1&&nt>1?"end":"middle";
+    g+=`<text x="${X(i).toFixed(1)}" y="${H-6}" font-size="11" fill="${TH.txt}" text-anchor="${anchor}">${lab}</text>`;
+  }
+  if(cfg.ref!=null){
+    const y=Y(cfg.ref);
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${TH.txt}" stroke-width="1" stroke-dasharray="4 4"/><text x="${ml+4}" y="${(y-5).toFixed(1)}" font-size="11" fill="${TH.txt}">${esc(cfg.refLabel||"")}</text>`;
+  }
+  if(cfg.avg!=null&&cfg.avg>lo&&cfg.avg<hi){
+    const y=Y(cfg.avg);
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#d9560f" stroke-width="1" stroke-dasharray="2 4"/><text x="${ml+4}" y="${(y-5).toFixed(1)}" font-size="11" fill="#d9560f">${cfg.avgLabel||"Your average cost"} ${money(cfg.avg)}</text>`;
+  }
+  (cfg.orders||[]).forEach(o=>{
+    const y=Y(o.price),col=(o.side==="BUY"||o.side==="COVER")?"#257de0":"#d9560f";
+    g+=`<line x1="${ml}" x2="${W-mr}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="7 4"/><text x="${W-mr-4}" y="${(y-5).toFixed(1)}" font-size="11" font-weight="600" text-anchor="end" fill="${col}">${SIDE_LABEL[o.side]} order ${pre}${o.price.toFixed(2)}</text>`;
+  });
+  if(cfg.v){
+    const vmax=Math.max(...cfg.v)||1,vy0=mt+ph+gap;
+    const bw=Math.max(1,pw/n*0.7);
+    for(let i=0;i<n;i++){const hh=Math.max(1,cfg.v[i]/vmax*volH);g+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(vy0+volH-hh).toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="#c9d3e3" rx="1"/>`;}
+    g+=`<text x="${W-mr+6}" y="${vy0+10}" font-size="10" fill="${TH.txt}">Volume</text>`;
+  }
+  if(candle){
+    const bw=clamp(pw/n*0.68,1,14);
+    for(let i=0;i<n;i++){
+      const up=cfg.c[i]>=cfg.o[i],col=up?(cfg.upc||UPC):(cfg.dnc||DNC),x=X(i);
+      g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(cfg.h[i]).toFixed(1)}" y2="${Y(cfg.l[i]).toFixed(1)}" stroke="${col}" stroke-width="1"/>`;
+      const yt=Y(Math.max(cfg.o[i],cfg.c[i])),yb=Y(Math.min(cfg.o[i],cfg.c[i])),hh=Math.max(1,yb-yt);
+      g+=up?`<rect x="${(x-bw/2).toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${TH.bg}" stroke="${col}" stroke-width="${bw>3?1.2:1}"/>`
+           :`<rect x="${(x-bw/2).toFixed(1)}" y="${yt.toFixed(1)}" width="${bw.toFixed(1)}" height="${hh.toFixed(1)}" fill="${col}" stroke="${col}" stroke-width="1"/>`;
+    }
+  } else if(n>1){
+    let d="";for(let i=0;i<n;i++)d+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(cfg.c[i]).toFixed(1);
+    g+=`<path d="${d}" fill="none" stroke="${LINEC}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const li=n-1;g+=`<circle cx="${X(li).toFixed(1)}" cy="${Y(cfg.c[li]).toFixed(1)}" r="4" fill="${LINEC}" stroke="${TH.bg}" stroke-width="2"/>`;
+  } else {
+    g+=`<circle cx="${X(0).toFixed(1)}" cy="${Y(cfg.c[0]).toFixed(1)}" r="5" fill="${LINEC}" stroke="${TH.bg}" stroke-width="2"/>`;
+  }
+  // corporate-action flags + trade markers
+  (cfg.flags||[]).forEach(f=>{
+    const x=X(f.i);
+    g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${mt}" y2="${mt+ph}" stroke="${f.color}" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>`;
+    g+=`<circle cx="${x.toFixed(1)}" cy="${(mt+ph-9).toFixed(1)}" r="8" fill="${TH.bg}" stroke="${f.color}" stroke-width="1.5"/><text x="${x.toFixed(1)}" y="${(mt+ph-5.5).toFixed(1)}" font-size="10" font-weight="700" fill="${f.color}" text-anchor="middle">${f.letter}</text>`;
+  });
+  (cfg.marks||[]).forEach(m=>{
+    const x=X(m.i);
+    if(m.kind==="buy"){const y=Y(cfg.l?cfg.l[m.i]:cfg.c[m.i])+7;g+=`<path d="M${x-6} ${y+10} L${x+6} ${y+10} L${x} ${y} Z" fill="${LINEC}" stroke="${TH.bg}" stroke-width="1"/>`;}
+    else {const y=Y(cfg.h?cfg.h[m.i]:cfg.c[m.i])-17;g+=`<path d="M${x-6} ${y} L${x+6} ${y} L${x} ${y+10} Z" fill="#d9560f" stroke="${TH.bg}" stroke-width="1"/>`;}
+  });
+  g+=`<line id="xh" x1="0" x2="0" y1="${mt}" y2="${mt+ph+gap+volH}" stroke="${TH.ink}" stroke-width="1" opacity="0"/>`;
+  g+=`<rect id="hit" x="${ml}" y="0" width="${pw}" height="${H-mb}" fill="transparent"/>`;
+  el.innerHTML=`<div class="readout" id="ro"></div><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(cfg.label||"Chart")}" style="display:block;touch-action:pan-y">${g}</svg>`;
+  const ro=el.querySelector("#ro"),xh=el.querySelector("#xh"),hit=el.querySelector("#hit"),svg=el.querySelector("svg");
+  ro.innerHTML=cfg.readout(n-1);
+  function at(ev){
+    const rc=svg.getBoundingClientRect(),x=(ev.clientX-rc.left)*W/rc.width;
+    const i=clamp(Math.round((x-ml)/(pw/n)-.5),0,n-1);
+    xh.setAttribute("x1",X(i));xh.setAttribute("x2",X(i));xh.setAttribute("opacity",".35");ro.innerHTML=cfg.readout(i);
+  }
+  hit.addEventListener("pointermove",at);hit.addEventListener("pointerdown",at);
+  hit.addEventListener("pointerleave",()=>{xh.setAttribute("opacity","0");ro.innerHTML=cfg.readout(n-1)});
+}
+function sparkline(vals,w=90,h=28){
+  const lo=Math.min(...vals),hi=Math.max(...vals),n=vals.length;
+  const d=vals.map((v,i)=>(i?"L":"M")+(i*(w-4)/(n-1)+2).toFixed(1)+" "+(h-3-(v-lo)/((hi-lo)||1)*(h-6)).toFixed(1)).join("");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><path d="${d}" fill="none" stroke="${LINEC}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+
+/* ---------- views ---------- */
+function authView(){
+  const mode=S.authMode,su=mode==="signup",f=S.su;
+  const LOGO=`<div class="brand" style="margin-bottom:14px"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5C10.6 8.6 7.6 6.2 4.6 5.6C5.2 8.8 7.6 11 12 11.5Z" fill="#3aa34a"/><path d="M12 11.5C12.5 8 14 4.6 16.6 2.6C17.6 5.8 16 9.4 12 11.5Z" fill="#58c166"/><path d="M12 11.5C14.6 9.2 17.8 8.4 20.4 9.2C19 12 16 12.6 12 11.5Z" fill="#3aa34a"/><path d="M12 9.6C8 9.6 5.2 12.2 5.2 15.2C5.2 18 7.6 19.6 10.6 20C11.2 21 11.6 22 12.1 23C12.5 22 12.9 21 13.4 20C16.4 19.6 18.8 18 18.8 15.2C18.8 12.2 16 9.6 12 9.6Z" fill="#c2185b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.2 14C8.6 13 9.6 12.4 10.7 12.2" fill="none" stroke="#f48fb1" stroke-width="1.2" stroke-linecap="round"/></svg></i>Schrute Bucks</div>`;
+  const err=S.authErr?`<div class="msg err" style="margin:0 0 10px" role="alert">${esc(S.authErr)}</div>`:"";
+  if(mode==="home") return `<div class="auth home"><div class="card">
+   ${LOGO}
+   <h1>Learn to invest with practice money</h1>
+   <p class="lead">Schrute Bucks is a classroom stock and crypto market. Every student starts with $1,000 of practice money and learns how investing works by doing it: no real money, ever.</p>
+   <ul class="feat">
+    <li><b>Buy and sell</b>Trade stocks in whole shares and crypto in fractions, at today's price.</li>
+    <li><b>Short selling</b>Bet on a price falling, and see the risk that comes with it.</li>
+    <li><b>Real-world lessons</b>Dividends, stock splits, earnings news and a mock 1099-B tax form.</li>
+    <li><b>Teachers can follow along</b>Teachers research the market and see their own students' results for teaching moments.</li>
+   </ul>
+   <div class="two">
+    <button class="btn" id="goLogin" type="button" style="padding:11px">I already have an account</button>
+    <button class="btn pri" id="goSignup" type="button" style="padding:11px">Create new account</button>
+   </div>
+   <p class="fine" style="margin-top:14px">Prototype: the companies, coins and prices here are made up. The finished app will use real market data, and accounts will be managed by your school.</p>
+  </div></div>`;
+  const schoolSel=`<div class="field"><label for="su-school">School</label><select id="su-school" required>${schoolOpts(f.school)}</select></div>`;
+  const teachSel=`<div class="field"><label for="su-teacher">Teacher</label><select id="su-teacher" required ${f.school?"":"disabled"}>${teacherOpts(f.school,f.teacher)}</select></div>`;
+  return `<div class="auth"><div class="card">
+   ${LOGO}
+   <button class="back" id="authBack" type="button">← Back</button>
+   <h1>${su?"Create your account":"Welcome back"}</h1>
+   <p class="lead">${su?"You get $1,000 of practice money. All fields are required.":"Log in to see your portfolio."}</p>
+   <form id="authForm" novalidate>
+    <div class="field"><label for="un">${su?"Name":"Your name"}</label><input id="un" type="text" autocomplete="off" maxlength="30" value="${su?esc(f.name):""}" required></div>
+    <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="off" maxlength="40" required></div>
+    ${su?`${schoolSel}${teachSel}<div class="two"><div class="field"><label for="su-sem">Semester</label><select id="su-sem" required><option value="">Choose…</option>${optsHTML(SEMESTERS,f.sem)}</select></div><div class="field"><label for="su-period">Period</label><select id="su-period" required><option value="">Choose…</option>${optsHTML(PERIODS,f.period)}</select></div></div>`:""}
+    ${err}
+    <button class="btn pri" style="width:100%;padding:10px" type="submit">${su?"Create account":"Log in"}</button>
+   </form>
+   <p style="margin:14px 0 0;text-align:center"><button class="btn sm" id="swAuth" type="button">${su?"I already have an account":"Create new account"}</button></p>
+   <p class="fine" style="margin-top:14px">${su?"This is for students. Teachers and administrators: log in with the account your school gave you. ":""}Prototype: accounts are stored only in this browser, with a simple password check. The finished app would use school-managed logins.</p>
+  </div></div>`;
+}
+
+const ROLE_NAME={sysadmin:"System admin",admin:"School administrator",teacher:"Teacher",student:"Student"};
+const RANK={student:1,teacher:2,admin:3,sysadmin:4};
+const isStudent=u=>!u.role||u.role==="student";
+const schoolName=id=>{const x=(DB.schools||[]).find(z=>z.id===id);return x?x.name:"—";};
+const keyOf=u=>Object.keys(DB.users).find(k=>DB.users[k]===u);
+const teachersOf=sid=>Object.keys(DB.users).filter(k=>DB.users[k].role==="teacher"&&sid&&DB.users[k].school===sid).sort().map(k=>({k,name:DB.users[k].name}));
+const teacherName=k=>k&&DB.users[k]?DB.users[k].name:"Not chosen";
+function tabsFor(u){
+  if(u.role==="sysadmin") return [["schools","Schools"],["people","People"],["market","Market"],["news","News"],["defs","Definitions"]];
+  if(u.role==="admin") return [["people","People"],["market","Market"],["news","News"],["defs","Definitions"]];
+  if(u.role==="teacher") return [["people","My Students"],["market","Market"],["news","News"],["defs","Definitions"]];
+  return [["market","Market"],["news","News"],["portfolio","My portfolio"],["history","Transactions"],["forms","My Forms"],["report","Report (PDF)"],["defs","Definitions"]];
+}
+// who may see / manage whom. The live app must enforce this on the server too.
+function canSee(v,t,vk){
+  if(v===t) return true;
+  if(v.role==="sysadmin") return true;
+  if(v.role==="admin") return t.role!=="sysadmin"&&!!v.school&&t.school===v.school;
+  if(v.role==="teacher") return isStudent(t)&&t.teacher===(vk||keyOf(v))&&t.school===v.school;
+  return false;
+}
+function canManage(v,t){ if(v===t||!canSee(v,t)) return false; if(v.role==="sysadmin") return true; return RANK[v.role||"student"]>RANK[t.role||"student"]; }
+function visibleUsers(v){const vk=keyOf(v);return Object.keys(DB.users).filter(k=>k!==vk&&canSee(v,DB.users[k],vk)).map(k=>({k,u:DB.users[k]}));}
+function header(){
+  const u=USER,st=isStudent(u);
+  const hs=st?stats(u):null,hav=st?availCash(u):0,hheld=st?heldForOrders(u):0,hcol=st?collateral(u):0,hnote=[hheld>0?money(hheld)+" held for orders":"",hcol>0?money(hcol)+" held as short collateral":""].filter(Boolean).join(" · ");
+  const sub=[ROLE_NAME[u.role||"student"],u.school?schoolName(u.school):""].filter(Boolean).join(" · ");
+  return `<header class="top"><div class="top-in">
+    <div class="toprow">
+      <div class="brand"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11.5C10.6 8.6 7.6 6.2 4.6 5.6C5.2 8.8 7.6 11 12 11.5Z" fill="#3aa34a"/><path d="M12 11.5C12.5 8 14 4.6 16.6 2.6C17.6 5.8 16 9.4 12 11.5Z" fill="#58c166"/><path d="M12 11.5C14.6 9.2 17.8 8.4 20.4 9.2C19 12 16 12.6 12 11.5Z" fill="#3aa34a"/><path d="M12 9.6C8 9.6 5.2 12.2 5.2 15.2C5.2 18 7.6 19.6 10.6 20C11.2 21 11.6 22 12.1 23C12.5 22 12.9 21 13.4 20C16.4 19.6 18.8 18 18.8 15.2C18.8 12.2 16 9.6 12 9.6Z" fill="#c2185b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.2 14C8.6 13 9.6 12.4 10.7 12.2" fill="none" stroke="#f48fb1" stroke-width="1.2" stroke-linecap="round"/></svg></i>Schrute Bucks</div>
+      <div class="spacer"></div>
+      <div class="acct">
+        <div class="menu" id="acctmenu">
+          <button class="menubtn" aria-haspopup="true" aria-label="Account menu for ${esc(u.name)}"><svg class="person" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2" fill="currentColor"/><path d="M3.5 21c0-4.6 3.8-7.6 8.5-7.6s8.5 3 8.5 7.6z" fill="currentColor"/></svg><span>${esc(u.name)}</span><svg class="chev" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <div class="menulist" role="menu">
+            <div class="menuwho"><b>${esc(u.name)}</b><span>${esc(sub)}</span></div><hr>
+            <button role="menuitem" data-go="profile">Personal Information</button>
+            <button role="menuitem" data-go="settings">Account Settings</button>
+            <hr>
+            <button role="menuitem" id="logout">Log out</button>
+          </div>
+        </div>
+        <span class="vsep" aria-hidden="true"></span>
+        <div class="mdate">Market date: <b>${fdate(dateOf(0))}</b> <span class="tag">today</span></div>
+      </div>
+    </div>
+    ${st?`<div class="hstats">
+      <div class="hs"><span>Account value</span><b>${money(hs.total)}</b><small class="${cls(hs.ret)}">${arrow(hs.ret)}${sgnMoney(hs.ret)} (${pct(hs.retPct)})</small></div>
+      <div class="hs" title="Cash that isn't set aside for open orders or short collateral"><span>Available to spend</span><b>${money(hav)}</b>${hnote?`<small>${hnote}</small>`:""}</div>
+    </div>`:""}
+  </div>
+  <nav class="tabs">${tabsFor(u).map(([k,l])=>`<button data-tab="${k}" class="${(S.view===k||(S.view==="stock"&&k==="market")||(S.view==="person"&&k==="people"))?"on":""}">${l}</button>`).join("")}</nav></header>`;
+}
+
+const TODAY_ISO=DATES[HIST];
+function calBack(months,days){const [y,m,d]=TODAY_ISO.split("-").map(Number);return new Date(Date.UTC(y,m-1-months,d-days)).toISOString().slice(0,10);}
+const PRESETS=[["24h","Last 24 hours",()=>-1],["7d","Last 7 days",()=>kForDate(calBack(0,7))],["1m","Last month",()=>kForDate(calBack(1,0))],["3m","Last quarter",()=>kForDate(calBack(3,0))]];
+function viewControls(){
+  const past=S.asOf!=null;
+  return `<div class="timebox">
+    <span class="tt">Look at prices as of</span>
+    <span class="seg" role="group" aria-label="Look back">${PRESETS.map(([id,l])=>`<button data-view="${id}" class="${S.viewId===id?"on":""}">${l}</button>`).join("")}<button data-view="now" class="${past?"":"on"}">Today</button></span>
+    <span><label for="jd">Jump to Date</label><input type="date" id="jd" min="${DATES[0]}" max="${TODAY_ISO}" value="${S.viewId==="date"&&past?dateOf(S.asOf):""}"> <button class="btn sm" id="jgo">Go</button></span>
+    ${S.viewMsg?`<div class="msg err" style="flex-basis:100%;margin:0">${esc(S.viewMsg)}</div>`:""}
+    <div class="fine">${past?"Showing prices as of <b>"+fdate(dateOf(S.asOf))+"</b> and how each stock has moved since. This is view-only: you can only trade at today's prices, like the real market.":"Showing today's prices. Pick a window or a date to see how prices and trends looked then. Looking back is view-only; trades always happen at today's prices."}</div>
+  </div>`;
+}
+function setView(id){
+  S.viewMsg="";
+  if(id==="now"){S.asOf=null;S.viewId="now";return;}
+  const f=PRESETS.find(x=>x[0]===id);
+  const k=f?f[2]():null;
+  if(k==null||k>=0){S.viewMsg="No stock data for that window.";return;}
+  S.asOf=k;S.viewId=id;
+}
+function jumpToDate(iso){
+  S.viewMsg="";
+  if(!iso){S.viewMsg="Pick a date first.";return;}
+  if(iso>TODAY_ISO){S.viewMsg="That date is in the future. Pick today ("+fdate(TODAY_ISO)+") or an earlier date.";return;}
+  if(iso<DATES[0]){S.viewMsg="We only have stock data starting "+fdate(DATES[0])+".";return;}
+  const k=kForDate(iso);
+  if(DATES[k+HIST]!==iso){S.viewMsg="The market was closed on "+fdate(iso)+" (weekend or holiday), so there is no data. Pick a weekday.";return;}
+  if(k===0){S.asOf=null;S.viewId="now";return;}
+  S.asOf=k;S.viewId="date";
+}
+function viewOnlyCard(t){
+  const u=USER,px=closeAt(t,0);
+  return `<div class="card"><h2>Trade ${t}</h2>
+    <div class="notice" style="margin:0 0 12px">You're looking at prices from <b>${fdate(dateOf(S.asOf))}</b>. Trading is only possible at today's price (${money(px)}), just like the real market. You can't go back and buy at an old price.</div>
+    <button class="btn pri" data-view="now" style="width:100%">Back to today's prices to trade</button></div>`;
+}
+function noticesHTML(){
+  if(!S.notes.length) return "";
+  return `<div class="notice"><button class="x" id="dismiss" aria-label="Dismiss">×</button><b>What happened while the market moved</b>${S.notes.map(n=>`<p><b>${esc(n.t)}</b> — ${esc(n.text)}</p>`).join("")}</div>`;
+}
+
+function upcoming(t,day){return STOCKS[t].events.filter(e=>e.k>day&&e.k<=day+30);}
+function eventTags(t,day){
+  return upcoming(t,day).map(e=>e.type==="div"?`<span class="tag dv">Dividend soon</span>`:e.ratio>1?`<span class="tag ev">Split soon</span>`:`<span class="tag rv">Reverse split soon</span>`).join("");
+}
+
+const sectorsOf=kind=>[...new Set(TICKERS.filter(x=>STOCKS[x].kind===kind).map(x=>STOCKS[x].sector))].sort();
+function filtersHTML(){
+  const opt=(v,l,cur)=>`<option value="${esc(v)}" ${cur===v?"selected":""}>${esc(l)}</option>`;
+  const T=S.fType;
+  const secOpts=T==="stock"?sectorsOf("stock").map(x=>opt(x,x,S.fSector)).join("")
+    :T==="crypto"?sectorsOf("crypto").map(x=>opt(x,x,S.fSector)).join("")
+    :`<optgroup label="Stock industries">${sectorsOf("stock").map(x=>opt(x,x,S.fSector)).join("")}</optgroup><optgroup label="Crypto categories">${sectorsOf("crypto").map(x=>opt(x,x,S.fSector)).join("")}</optgroup>`;
+  return `<div class="row" style="margin-bottom:10px"><span class="seg" role="group" aria-label="Asset type"><button data-ft="ALL" class="${T==="ALL"?"on":""}">All</button><button data-ft="stock" class="${T==="stock"?"on":""}">Stocks</button><button data-ft="crypto" class="${T==="crypto"?"on":""}">Crypto</button></span>
+    ${T!=="stock"?`<span class="fine">Crypto gains show in <b class="cpos">blue ▲</b> and losses in <b class="cneg">purple ▼</b>. Stocks use <b class="pos">green ▲</b> and <b class="neg">red ▼</b>.</span>`:""}</div>
+  <div class="filters" role="group" aria-label="Filter">
+    <div><label for="fsec">${T==="crypto"?"Category":T==="stock"?"Industry":"Industry / category"}</label><select id="fsec">${opt("ALL",T==="crypto"?"All categories":T==="stock"?"All industries":"All industries & categories",S.fSector)}${secOpts}</select></div>
+    ${T==="crypto"?"":`<div><label for="fdiv">Dividends</label><select id="fdiv">${opt("ALL","All",S.fDiv)}${opt("YES","Pays dividends",S.fDiv)}${opt("NO","No dividends",S.fDiv)}</select></div>`}
+    <div><label for="pmin">Price range ($)</label><div class="pr"><input id="pmin" type="number" min="0" step="1" inputmode="decimal" placeholder="Min" value="${esc(S.pMin)}" aria-label="Lowest price"><span>to</span><input id="pmax" type="number" min="0" step="1" inputmode="decimal" placeholder="Max" value="${esc(S.pMax)}" aria-label="Highest price"></div></div>
+    <div><label for="fsort">Sort by price</label><select id="fsort">${opt("default","Default order",S.sort)}${opt("hi","Price: high to low",S.sort)}${opt("lo","Price: low to high",S.sort)}</select></div>
+    <div><button class="btn" id="fclear" type="button" style="width:100%;padding:8px 10px">Clear filters</button></div>
+  </div>
+  <div class="fine" id="mcount" style="margin:-4px 0 10px"></div>`;
+}
+function filteredTickers(){
+  const q=S.q.trim().toLowerCase(),lo=S.pMin===""?null:Number(S.pMin),hi=S.pMax===""?null:Number(S.pMax);
+  let list=TICKERS.filter(t=>{
+    const st=STOCKS[t],px=closeAt(t,0);
+    if(q&&!t.toLowerCase().includes(q)&&!st.name.toLowerCase().includes(q)) return false;
+    if(S.fType!=="ALL"&&st.kind!==S.fType) return false;
+    if(S.fSector!=="ALL"&&st.sector!==S.fSector) return false;
+    if(S.fDiv==="YES"&&!st.divPayer) return false;
+    if(S.fDiv==="NO"&&st.divPayer) return false;
+    if(lo!=null&&px<lo) return false;
+    if(hi!=null&&px>hi) return false;
+    return true;
+  });
+  if(S.sort==="hi") list=list.slice().sort((a,b)=>closeAt(b,0)-closeAt(a,0));
+  if(S.sort==="lo") list=list.slice().sort((a,b)=>closeAt(a,0)-closeAt(b,0));
+  return list;
+}
+function marketView(){
+  const u=USER;
+  return `<div class="banner"><b>Practice data.</b> These companies, coins and prices are made up for this prototype; the real app would use actual S&amp;P&nbsp;500 and NASDAQ companies and major cryptocurrencies. Prices are as of the latest close, and trades happen at today's price, like a real brokerage.</div>
+  ${noticesHTML()}
+  <div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">${isStudent(USER)?"Stocks &amp; crypto you can trade":"Stocks &amp; crypto"}</h2><div style="max-width:260px;flex:1"><input type="search" id="q" placeholder="Search name or symbol" value="${esc(S.q)}" aria-label="Search stocks"></div></div>
+  ${filtersHTML()}
+  ${viewControls()}
+  <div class="tw"><table><thead>${S.asOf==null?`<tr><th>Company</th><th>Price</th><th>Today</th><th>1 month</th><th>3-month trend</th>${isStudent(USER)?"<th>You own</th>":""}</tr>`:`<tr><th>Company</th><th>Price on ${esc(fdate(dateOf(S.asOf),1))}*</th><th>Price now</th><th>Change since</th><th>Trend since then</th>${isStudent(USER)?"<th>You own</th>":""}</tr>`}</thead><tbody id="mrows">${marketRows()}</tbody></table></div>
+  ${S.asOf==null?"":`<div class="fine" style="margin-top:8px">*Earlier prices are adjusted for stock splits so they can be compared with today's price. Looking back is view-only; trade from today's prices.</div>`}</div>`;
+}
+function ownCell(t){
+  const sp=USER.short&&USER.short[t];
+  if(sp&&sp.sh>0){
+    const cost=r2(sp.sh*closeAt(t,USER.day)),pl=r2(sp.proceeds-cost),pp=sp.proceeds?pl/sp.proceeds:0,c=cls(pl);
+    return `<div><b>Short ${sp.sh} share${sp.sh===1?"":"s"}</b></div><div>${money(cost)} to buy back <span class="${c}" aria-label="${pl>0?"up":pl<0?"down":"unchanged"} since shorting">${arrow(pl).trim()}</span></div><div class="sub ${c}">${sgnMoney(pl)} (${pct(pp)}) since shorting</div>`;
+  }
+  const p=USER.pos[t]; if(!p||p.sh<=1e-9) return "—";
+  const val=r2(p.sh*closeAt(t,USER.day)),pl=r2(val-p.cost),pp=p.cost?pl/p.cost:0,c=clsA(pl,t);
+  const units=isCr(t)?fmtNum(p.sh)+" "+t:p.sh+" share"+(p.sh===1?"":"s");
+  return `<div><b>${units}</b></div><div>${money(val)} <span class="${c}" aria-label="${pl>0?"up":pl<0?"down":"unchanged"} since purchase">${arrow(pl).trim()}</span></div><div class="sub ${c}">${sgnMoney(pl)} (${pct(pp)}) since purchase</div>`;
+}
+function marketRows(){
+  const u=USER;
+  const rows=filteredTickers().map(t=>{
+    const a=adjSeries(t,u.day),n=a.c.length,px=closeAt(t,u.day);
+    const d1=a.c[n-1]/a.c[n-2]-1,d21=a.c[n-1]/a.c[Math.max(0,n-22)]-1;
+    const own=u.pos[t]?u.pos[t].sh:0;
+    if(S.asOf!=null){
+      const i0=HIST+S.asOf,then=a.c[i0],ch=a.c[n-1]/then-1;
+      const sp=STOCKS[t].events.filter(e=>e.type==="split"&&e.k>S.asOf&&e.k<=0);
+      const dv=STOCKS[t].events.filter(e=>e.type==="div"&&e.k>S.asOf&&e.k<=0).length;
+      return `<tr class="click" data-open="${t}"><td><span class="tick">${t}</span>${kindTag(t)}${sp.map(e=>e.ratio>1?`<span class="tag ev">Split in this period</span>`:`<span class="tag rv">Reverse split in this period</span>`).join("")}${dv?`<span class="tag dv">${dv} dividend${dv>1?"s":""}</span>`:""}<div class="sub">${esc(STOCKS[t].name)} · ${esc(STOCKS[t].sector)}</div></td>
+        <td>${money(then)}</td><td>${money(px)}</td><td class="${clsA(ch,t)}">${arrow(ch)}${pct(ch)}</td><td>${sparkline(a.c.slice(i0))}</td>${isStudent(USER)?`<td>${ownCell(t)}</td>`:""}</tr>`;
+    }
+    return `<tr class="click" data-open="${t}"><td><span class="tick">${t}</span>${kindTag(t)}${eventTags(t,u.day)}${(()=>{const c=u.orders.filter(o=>o.t===t).length;return c?`<span class="tag">${c} open order${c>1?"s":""}</span>`:""})()}<div class="sub">${esc(STOCKS[t].name)} · ${esc(STOCKS[t].sector)}</div></td>
+      <td>${money(px)}</td><td class="${clsA(d1,t)}">${arrow(d1)}${pct(d1)}</td><td class="${clsA(d21,t)}">${arrow(d21)}${pct(d21)}</td>
+      <td>${sparkline(a.c.slice(-63))}</td>${isStudent(USER)?`<td>${ownCell(t)}</td>`:""}</tr>`;
+  });
+  return rows.join("")||`<tr><td colspan="6" class="empty">No assets match your search and filters. Try clearing some filters.</td></tr>`;
+}
+
+const RANGES={"1M":21,"3M":63,"6M":126,"1Y":252,"All":9999};
+function staffSide(t){
+  const px=closeAt(t,0),hold=visibleUsers(USER).filter(({u})=>isStudent(u)&&((u.pos[t]&&u.pos[t].sh>1e-9)||u.short[t])).map(({k,u})=>{const lg=u.pos[t],sh=u.short[t],pl=lg?lg.sh*px-lg.cost:sh.proceeds-sh.sh*px;return {k,u,lg,sh,pl};});
+  const who=USER.role==="teacher"?"your students":USER.role==="admin"?"students at your school":"students";
+  return `<div class="card"><h2>Research view</h2><p class="explain" style="margin:0">${ROLE_NAME[USER.role]} accounts can look at everything here but can't buy or sell. Use the chart, news and corporate actions to find examples to talk about in class.</p></div>
+  <div class="card"><h2>Who holds ${t}</h2>${hold.length?`<div class="fine" style="margin-bottom:6px">${hold.length} of ${who}</div><div class="hold"><table><thead><tr><th class="l">Student</th><th>Position</th><th>P/L</th></tr></thead><tbody>${hold.map(h=>`<tr class="click" data-person="${esc(h.k)}"><td class="l">${esc(h.u.name)}</td><td>${h.lg?(isCr(t)?fmtNum(h.lg.sh):h.lg.sh)+(isCr(t)?" coins":" shares"):h.sh.sh+" short"}</td><td class="${clsA(h.pl,t)}">${arrow(h.pl)}${sgnMoney(h.pl)}</td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">None of ${who} hold ${t} right now.</div>`}</div>`;
+}
+function stockView(){
+  const u=USER,t=S.sel,st=STOCKS[t],px=closeAt(t,u.day),own=u.pos[t];
+  const a=adjSeries(t,u.day),n=a.c.length,d1=a.c[n-1]/a.c[n-2]-1;
+  return `${noticesHTML()}
+  <p style="margin:0 0 10px"><button class="btn sm" id="back">← All stocks</button></p>
+  ${viewControls()}
+  <div class="grid g-2">
+   <div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start">
+        <div><h2 style="margin:0;font-size:22px">${t} <span class="sub" style="font-size:14px">${esc(st.name)}</span></h2><div class="sub">${esc(st.sector)}${kindTag(t)}</div></div>
+        <div style="text-align:right"><div style="font-size:26px;font-weight:700">${money(px)}</div><div class="${clsA(d1,t)}">${arrow(d1)}${pct(d1)} today</div>${S.asOf!=null?(()=>{const th=a.c[HIST+S.asOf],ch=a.c[n-1]/th-1;return `<div class="sub" style="margin-top:2px">${fdate(dateOf(S.asOf))}: ${money(th)} → now <span class="${clsA(ch,t)}">${arrow(ch)}${pct(ch)}</span></div>`})():""}</div>
+      </div>
+      <div class="row" style="margin:12px 0 8px;justify-content:space-between">
+        <span class="seg" role="group" aria-label="Chart type"><button data-ct="candle" class="${S.ctype==="candle"?"on":""}">Candlestick</button><button data-ct="line" class="${S.ctype==="line"?"on":""}">Line</button></span>
+        ${S.asOf!=null?`<span class="sub">Showing ${fdate(dateOf(S.asOf))} → today</span>`:`<span class="seg" role="group" aria-label="Time range">${Object.keys(RANGES).map(r=>`<button data-rg="${r}" class="${S.range===r?"on":""}">${r}</button>`).join("")}</span>`}
+      </div>
+      <div id="chart" class="chartwrap"></div>
+      <div class="legend">
+        ${S.ctype==="candle"?`<span><i class="sw" style="border:1.5px solid ${isCr(t)?CUPC:UPC};background:var(--surface)"></i>Closed higher than it opened (hollow ${isCr(t)?"blue":"green"})</span><span><i class="sw" style="background:${isCr(t)?CDNC:DNC}"></i>Closed lower (filled ${isCr(t)?"purple":"red"})</span>`:`<span><i class="sw" style="background:${LINEC}"></i>Closing price</span>`}
+        <span><i class="sw" style="background:#c9d3e3"></i>Volume (shares traded)</span>${isStudent(USER)?`<span>- - dashed line = your open order</span>`:""}${isStudent(USER)?`<span>▲ your buys · ▼ your sells${isCr(t)?"":" (short sales ▼, covers ▲)"}</span>`:""}${isCr(t)?"":"<span>S split · R reverse split · D dividend</span>"}
+      </div>
+      ${isCr(t)?`<div class="explain" style="margin-top:6px">Real crypto trades around the clock; here you see one price per weekday, like the stocks.</div>`:`<div class="explain" style="margin-top:6px">Prices before a split are shown adjusted, so the chart has no fake jump. Past corporate actions are listed below the chart.</div>`}
+    </div>
+    ${isCr(t)?aboutCoin(t):`<div class="card"><h2>Corporate actions</h2>${actionsTable(t)}</div>`}
+   </div>
+   <div>
+    ${!isStudent(u)?staffSide(t):`${S.asOf!=null?viewOnlyCard(t):tradeCard(t)}
+    <div class="card"><h2>Your position</h2>${u.short[t]?shortBox(t,u.short[t],px):own?positionBox(t,own,px):`<div class="empty">You don't own ${t} yet.</div>`}</div>`}
+   </div></div>
+   ${stockNews(t)}`;
+}
+
+const defaultQty=t=>!isCr(t)?"1":(S.cmode==="usd"?"100":"0.01");
+function tradeCard(t){
+  const u=USER,px=closeAt(t,u.day),cr=isCr(t);
+  if(cr&&(S.side==="short"||S.side==="cover")) S.side="buy";
+  const side=S.side,lim=S.otype==="limit",usdMode=cr&&S.cmode==="usd";
+  const buyTab=side==="buy",sellTab=side==="sell",shortTab=side==="short",coverTab=side==="cover";
+  const avail=availCash(u),held=heldForOrders(u),col=collateral(u),own=u.pos[t]?u.pos[t].sh:0,as=availShares(u,t),rs=reservedShares(u,t);
+  const sp=u.short[t],shN=sp?sp.sh:0,asv=availShort(u,t),rcv=reservedCover(u,t);
+  const mine=u.orders.filter(o=>o.t===t);
+  let blocked="";
+  if(sellTab&&as<=1e-9) blocked=own>1e-9?"All your "+t+" "+(cr?"coins":"shares")+" are already set aside for open sell orders.":"You don't own any "+t+" yet.";
+  if(buyTab&&shN>0) blocked="You are short "+t+". Use the Cover tab to buy those shares back first.";
+  if(shortTab&&own>1e-9) blocked="You own "+t+" shares. Sell them first; you can't own and be short the same stock.";
+  if(coverTab&&shN<=0) blocked="You are not short any "+t+".";
+  if(coverTab&&shN>0&&asv<=0) blocked="All your short shares are already set aside for open cover orders.";
+  const total=stats(u).total;
+  const unitWord=cr?"coins":"shares";
+  const qlabel=usdMode?(buyTab?"Amount to spend ($)":"Amount to sell ($)"):(cr?"Number of coins":"Number of shares");
+  const qattr=usdMode?'min="1" step="0.01" inputmode="decimal"':cr?'min="0" step="any" inputmode="decimal"':'min="1" step="1" inputmode="numeric"';
+  const word=cr?"coin":"share";
+  const limLabel={buy:"Buy when the price falls to (or below)",sell:"Sell when the price rises to (or above)",short:"Short when the price rises to (or above)",cover:"Buy back when the price falls to (or below)"}[side];
+  const limHint={buy:"Your order waits until "+t+" drops to this price or lower, then buys. Cash for it is set aside until it fills or you cancel.",
+    sell:"Your order waits until "+t+" climbs to this price or higher, then sells. The "+unitWord+" are set aside until it fills or you cancel.",
+    short:"Your order waits until "+t+" climbs to this price or higher, then shorts. Half of the short's value is set aside from your cash as collateral until it fills or you cancel.",
+    cover:"Your order waits until "+t+" falls to this price or lower, then buys the shares back. The shares are set aside until it fills or you cancel."}[side];
+  const mktHint={buy:"Buys right now at "+money(px)+" per "+word+".",sell:"Sells right now at "+money(px)+" per "+word+".",short:"Shorts right now at "+money(px)+" per share.",cover:"Buys the shares back right now at "+money(px)+" per share."}[side];
+  const goLabel=lim?{buy:"Place buy order",sell:"Place sell order",short:"Place short order",cover:"Place cover order"}[side]:{buy:"Buy",sell:"Sell",short:"Short",cover:"Buy to cover"}[side];
+  const tabs=cr?[["buy","Buy"],["sell","Sell"]]:[["buy","Buy"],["sell","Sell"],["short","Short"],["cover","Cover"]];
+  return `<div class="card"><h2 style="margin-bottom:10px">Trade ${t}</h2>
+   <div class="sumrow">
+     <div>Account value<b>${money(total)}</b></div>
+     <div>Available to spend<b>${money(avail)}</b>${(held>0||col>0)?`<span>${[held>0?money(held)+" held for orders":"",col>0?money(col)+" short collateral":""].filter(Boolean).join(" · ")}</span>`:""}</div>
+     ${shN>0?`<div>${t} shares you are short<b>${shN}</b>${rcv?`<span>${rcv} set aside for cover orders</span>`:""}</div>`:`<div>${t} ${unitWord} you own<b>${cr?fmtNum(own):own}</b>${rs?`<span>${cr?fmtNum(rs):rs} set aside for sell orders</span>`:""}</div>`}
+     <div>Price now<b>${money(px)}</b></div>
+   </div>
+   <div class="seg full ${(sellTab||shortTab)?"sellon":""}" role="tablist" aria-label="Buy, sell, short or cover" style="margin-bottom:10px">
+     ${tabs.map(([k,l])=>`<button data-side="${k}" class="${side===k?"on":""}" role="tab" aria-selected="${side===k}">${l}</button>`).join("")}</div>
+   <div class="seg full" role="group" aria-label="Order type" style="margin-bottom:10px">
+     <button data-ot="market" class="${lim?"":"on"}">Market (now)</button><button data-ot="limit" class="${lim?"on":""}">Limit (pick a price)</button></div>
+   ${shortTab?`<div class="explain" style="margin:0 0 10px"><b>Short selling</b> means you borrow shares and sell them now, hoping to buy them back later at a lower price. If the price <b>falls</b>, you keep the difference. If it <b>rises</b>, you lose money, and a short can lose more than you put in. You keep 150% of the short's value as collateral (the sale money plus half again from your own cash), you owe any dividends the stock pays, and if losses get too big your short is bought back automatically (a margin call).</div>`:""}
+   ${coverTab?`<div class="explain" style="margin:0 0 10px"><b>Covering</b> means buying back the shares you shorted. That closes the short and returns your collateral. You profit if you pay less than you sold them for.</div>`:""}
+   ${lim?`<div class="field"><label for="lim">${limLabel}</label><input id="lim" type="number" min="0.01" step="0.01" inputmode="decimal" value="${esc(S.limit)}"></div>
+     <div class="hint">${limHint}</div>`:`<div class="hint">${mktHint}</div>`}
+   ${cr?`<div class="seg full" role="group" aria-label="Enter amount in dollars or coins" style="margin-bottom:10px"><button data-cm="usd" class="${usdMode?"on":""}">In dollars</button><button data-cm="qty" class="${usdMode?"":"on"}">In coins</button></div>`:""}
+   ${blocked?`<div class="msg err" style="margin:0 0 10px">${esc(blocked)}</div>`:""}
+   <div class="field"><label for="qty">${qlabel}</label><input id="qty" type="number" ${qattr} value="${esc(S.tradeQty)}" ${blocked?"disabled":""}></div>
+   <div id="est" class="explain" style="margin-bottom:10px;min-height:18px"></div>
+   <div class="inrow">
+     <button class="btn ${(buyTab||coverTab)?"pri":"sell"}" id="go" style="flex:1" ${blocked?"disabled":""}>${goLabel}</button>
+     <button class="btn ghost ${(buyTab||coverTab)?"":"s"}" id="max" style="flex:1" ${blocked?"disabled data-blocked":""}></button>
+   </div>
+   ${S.msg?`<div class="msg ${S.msg.ok?"ok":"err"}">${esc(S.msg.msg)}</div>`:""}
+   <div class="fine" style="margin-top:10px">${lim?"Orders stay open until they fill or you cancel them. The market checks them as prices move.":"Market orders fill right away at today's price."}${cr?" Crypto can be bought in pieces (up to 6 decimal places); the smallest order is $1. Crypto can't be shorted.":""}</div>
+   ${mine.length?`<h3 style="font-size:14px;margin:16px 0 6px">Open orders for ${t}</h3>${ordersTable(mine,false)}`:""}
+  </div>`;
+}
+function ordersTable(list,withTicker){
+  if(!list.length) return `<div class="empty">No open orders. Use a Limit order on any stock page to set your own price.</div>`;
+  return `<div class="tw"><table><thead><tr>${withTicker?"<th>Stock</th>":""}<th>Order</th><th>Quantity</th><th>Your price</th><th>Price now</th><th>Placed</th><th><span class="sr">Cancel</span></th></tr></thead><tbody>${list.map(o=>`<tr>${withTicker?`<td><span class="tick">${o.t}</span></td>`:""}<td class="l">${{BUY:"Buy at or below",SELL:"Sell at or above",SHORT:"Short at or above",COVER:"Buy back at or below"}[o.side]}</td><td>${isCr(o.t)?fmtNum(o.sh):o.sh}</td><td>${money(o.limit)}</td><td>${money(closeAt(o.t,USER.day))}</td><td>${fdate(o.date,1)}</td><td><button class="btn sm" data-cancel="${o.id}" aria-label="Cancel order">Cancel</button></td></tr>`).join("")}</tbody></table></div>`;
+}
+function shortBox(t,p,px){
+  const cost=p.sh*px,pl=p.proceeds-cost;
+  return `<div class="msg err" style="margin:0 0 10px">You are <b>short</b> ${p.sh} share${p.sh===1?"":"s"} of ${t}. You win if the price falls and lose if it rises.</div><table><tbody>
+   <tr><td class="l">Shares you are short</td><td>${p.sh}</td></tr>
+   <tr><td class="l">Average short price</td><td>${money(p.proceeds/p.sh)}</td></tr>
+   <tr><td class="l">Current price</td><td>${money(px)}</td></tr>
+   <tr><td class="l">Cost to buy them back</td><td>${money(cost)}</td></tr>
+   <tr><td class="l">Collateral held</td><td>${money(COLLAT*cost)}</td></tr>
+   <tr><td class="l">Profit / loss so far</td><td class="${cls(pl)}">${arrow(pl)}${sgnMoney(pl)} (${pct(p.proceeds?pl/p.proceeds:0)})</td></tr></tbody></table>`;
+}
+function positionBox(t,p,px){
+  const val=p.sh*px,pl=val-p.cost,avg=p.cost/p.sh;
+  return `<table><tbody>
+   <tr><td class="l">${isCr(t)?"Coins owned":"Shares owned"}</td><td>${isCr(t)?fmtNum(p.sh):p.sh}</td></tr>
+   <tr><td class="l">Average buy price</td><td>${money(avg)}</td></tr>
+   <tr><td class="l">Current price</td><td>${money(px)}</td></tr>
+   <tr><td class="l">Market value</td><td>${money(val)}</td></tr>
+   <tr><td class="l">Profit / loss so far</td><td class="${clsA(pl,t)}">${arrow(pl)}${sgnMoney(pl)} (${pct(pl/p.cost)})</td></tr></tbody></table>`;
+}
+function aboutCoin(t){
+  const st=STOCKS[t];
+  return `<div class="card"><h2>About ${esc(st.name)}</h2><p style="margin:0 0 8px">${esc(st.desc)}</p>
+    <div class="explain">Category: ${esc(st.sector)}. Crypto has no stock splits and pays no dividends. You can buy a small piece of a coin, even for a few dollars. Prices can swing much more than stocks, which is why it is riskier.</div></div>`;
+}
+function actionText(e){
+  if(e.type==="div") return `Dividend: ${money(e.amt)} per share. Owners before this date get cash; the price dips by about the same amount.`;
+  return e.ratio>1?`${ratioLabel(e.ratio)} stock split. Each share becomes ${e.ratio} shares and the price divides by ${e.ratio}. Total value is unchanged.`
+                  :`${ratioLabel(e.ratio)} reverse split. Every ${Math.round(1/e.ratio)} shares merge into 1 and the price multiplies by ${Math.round(1/e.ratio)}. Total value is unchanged.`;
+}
+function actionsTable(t){
+  const day=USER.day,evs=STOCKS[t].events;
+  const past=evs.filter(e=>e.k<=day).slice(-6).reverse(), next=evs.filter(e=>e.k>day&&e.k<=day+30);
+  if(!past.length&&!next.length) return `<div class="empty">No splits or dividends so far. ${STOCKS[t].divPayer?"":"This company does not pay dividends."}</div>`;
+  const row=(e,ann)=>`<tr><td class="l">${fdate(dateOf(e.k))}${ann?` <span class="tag">Announced</span>`:""}</td><td class="l" style="white-space:normal">${actionText(e)}</td></tr>`;
+  return `<div class="tw"><table><tbody>${next.map(e=>row(e,1)).join("")}${past.map(e=>row(e,0)).join("")}</tbody></table></div>${STOCKS[t].divPayer?"":`<div class="fine" style="margin-top:8px">This company does not pay dividends.</div>`}`;
+}
+
+function portfolioView(){
+  const u=USER,s=stats(u),keys=Object.keys(u.pos);
+  const rows=keys.map(t=>{
+    const p=u.pos[t],px=closeAt(t,u.day),val=p.sh*px,pl=val-p.cost;
+    return `<tr class="click" data-open="${t}"><td><span class="tick">${t}</span>${kindTag(t)}<div class="sub">${esc(STOCKS[t].name)}</div></td><td>${isCr(t)?fmtNum(p.sh):p.sh}</td><td>${money(p.cost/p.sh)}</td><td>${money(px)}</td><td>${money(val)}</td>
+     <td class="${clsA(pl,t)}">${arrow(pl)}${sgnMoney(pl)}<div class="sub ${clsA(pl,t)}">${pct(pl/p.cost)}</div></td><td>${s.total?(val/s.total*100).toFixed(1):0}%</td></tr>`;
+  }).join("");
+  return `${noticesHTML()}
+  <div class="tiles">
+   <div class="tile"><div class="k">Total value</div><div class="v">${money(s.total)}</div><div class="s ${cls(s.ret)}">${arrow(s.ret)}${sgnMoney(s.ret)} (${pct(s.retPct)}) since start</div></div>
+   <div class="tile"><div class="k">Cash</div><div class="v">${money(u.cash)}</div><div class="s">${money(availCash(u))} available${heldForOrders(u)>0?" · "+money(heldForOrders(u))+" held for orders":""}${s.collateral>0?" · "+money(s.collateral)+" short collateral":""}</div></div>
+   <div class="tile"><div class="k">Invested</div><div class="v">${money(s.holdings)}</div><div class="s ${cls(s.unrealized)}">${arrow(s.unrealized)}${sgnMoney(s.unrealized)} unrealized</div></div>
+   ${s.shortVal>0?`<div class="tile"><div class="k">Owed on shorts</div><div class="v">${money(s.shortVal)}</div><div class="s ${cls(s.shortPL)}">${arrow(s.shortPL)}${sgnMoney(s.shortPL)} unrealized</div></div>`:""}
+   <div class="tile"><div class="k">Profit locked in</div><div class="v ${cls(s.realized)}">${sgnMoney(s.realized)}</div><div class="s">from selling · dividends ${money(s.dividends)}</div></div>
+  </div>
+  <div class="card"><h2>Portfolio value over time</h2><div class="explain" style="margin-bottom:6px">Your value history starts the day you open your account and builds up as the market moves day by day.</div><div id="eqchart" class="chartwrap"></div><div class="legend"><span><i class="sw" style="background:${LINEC}"></i>Your total value (cash + stocks − shorts)</span><span>Dashed line = your $1,000 starting money</span></div></div>
+  ${Object.keys(u.short).length?`<div class="card"><h2>Short positions</h2><div class="explain" style="margin-bottom:8px">You sold these shares without owning them. You make money if the price falls and lose money if it rises.</div><div class="tw"><table><thead><tr><th>Stock</th><th>Shares short</th><th>Avg short price</th><th>Price now</th><th>Cost to buy back</th><th>Profit / loss</th><th>Collateral</th></tr></thead><tbody>${Object.keys(u.short).map(t=>{const p=u.short[t],px=closeAt(t,u.day),cost=p.sh*px,pl=p.proceeds-cost;return `<tr class="click" data-open="${t}"><td><span class="tick">${t}</span><div class="sub">${esc(STOCKS[t].name)}</div></td><td>${p.sh}</td><td>${money(p.proceeds/p.sh)}</td><td>${money(px)}</td><td>${money(cost)}</td><td class="${cls(pl)}">${arrow(pl)}${sgnMoney(pl)}<div class="sub ${cls(pl)}">${pct(p.proceeds?pl/p.proceeds:0)}</div></td><td>${money(COLLAT*cost)}</td></tr>`}).join("")}</tbody></table></div></div>`:""}
+  <div class="card"><h2>What you own</h2>${keys.length?`<div class="tw"><table><thead><tr><th>Asset</th><th>Quantity</th><th>Avg buy price</th><th>Price now</th><th>Value</th><th>Profit / loss</th><th>Share of total</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">${Object.keys(u.short).length?"You don't own any shares right now.":"Nothing yet — open the Market tab and buy your first stock or coin."}</div>`}</div>
+  <div class="card"><h2>Open orders</h2>${ordersTable(u.orders,true)}</div>`;
+}
+
+const TYPE_LABEL={SHORT:"Short sale",COVER:"Buy to cover",SDIV:"Dividend owed",BUY:"Buy",SELL:"Sell",DIV:"Dividend",SPLIT:"Split",LIEU:"Cash for fraction",ORDER:"Order placed",CANCEL:"Order cancelled"};
+function typeLabel(x,short){
+  if(x.type==="ORDER"||x.type==="CANCEL") return short?(x.type==="ORDER"?SIDE_LABEL[x.side]+" order":"Order cancelled"):SIDE_LABEL[x.side]+(x.type==="ORDER"?" order placed":" order cancelled");
+  if(x.via==="margin") return TYPE_LABEL[x.type]+" (margin call)";
+  if((x.type==="BUY"||x.type==="SELL"||x.type==="SHORT"||x.type==="COVER")&&x.via==="limit") return TYPE_LABEL[x.type]+" (limit)";
+  return TYPE_LABEL[x.type];
+}
+function historyView(){
+  const u=USER,f=S.hist;
+  let tx=u.tx.slice().reverse().filter(x=>(f.type==="ALL"||x.type===f.type||(f.type==="ORDERS"&&(x.type==="ORDER"||x.type==="CANCEL")))&&(f.t==="ALL"||x.t===f.t));
+  const held=[...new Set(u.tx.map(x=>x.t))].sort();
+  const closed=tx.filter(x=>x.type==="SELL"||x.type==="LIEU"||x.type==="COVER"),sp=r2(closed.reduce((s,x)=>s+x.pl,0)),cb=closed.reduce((s,x)=>s+(x.type==="COVER"?x.proceeds:x.basis),0);
+  const rows=tx.map(x=>{
+    const isS=x.type==="SELL"||x.type==="LIEU"||x.type==="COVER";
+    return `<tr><td class="l">${fdate(x.date)}</td><td class="l">${typeLabel(x)}</td><td class="l"><b>${x.t}</b></td>
+      <td>${x.type==="SPLIT"?`<span class="sub">${esc(x.note)}</span>`:(isCr(x.t)?fmtNum(x.sh):x.sh)}</td>
+      <td>${x.type==="SPLIT"?"":money(x.price)}</td>
+      <td>${x.type==="SELL"?money(x.avgCost):x.type==="COVER"?money(x.avgShort):(x.type==="BUY"||x.type==="SHORT")?money(x.price):"—"}</td>
+      <td>${(x.type==="SPLIT"||x.type==="ORDER"||x.type==="CANCEL")?"—":sgnMoney(x.amount)}</td>
+      <td class="${isS?clsA(x.pl,x.t):""}">${isS?arrow(x.pl)+sgnMoney(x.pl):"—"}</td>
+      <td class="${isS?clsA(x.pl,x.t):""}">${isS?pct(x.plPct):"—"}</td></tr>`;
+  }).join("");
+  return `${noticesHTML()}<div class="card"><h2>Every transaction</h2>
+   <div class="row" style="margin-bottom:12px"><div style="width:170px"><label for="ft">Show</label><select id="ft">${[["ALL","Everything"],["BUY","Buys"],["SELL","Sells"],["DIV","Dividends"],["SPLIT","Splits"],["SHORT","Short sales"],["COVER","Buys to cover"],["SDIV","Dividends owed"],["LIEU","Cash for fractions"],["ORDERS","Orders & cancellations"]].map(([v,l])=>`<option value="${v}" ${f.type===v?"selected":""}>${l}</option>`).join("")}</select></div>
+   <div style="width:170px"><label for="fs">Stock</label><select id="fs"><option value="ALL">All stocks</option>${held.map(t=>`<option ${f.t===t?"selected":""}>${t}</option>`).join("")}</select></div></div>
+   ${tx.length?`<div class="tw"><table><thead><tr><th>Date</th><th>Type</th><th>Asset</th><th>Quantity</th><th>Price</th><th>Buy price (your avg)</th><th>Cash in / out</th><th>Profit / loss</th><th>Profit / loss %</th></tr></thead><tbody>${rows}</tbody></table></div>
+   <p class="explain" style="margin-top:10px">For a sale, “Buy price” is your average cost per share and “Price” is what you sold at. For a buy to cover, “Buy price” is the price you shorted at and “Price” is what you paid to buy them back. For orders, “Price” is the price you chose. Selected sales total: <b class="${cls(sp)}">${sgnMoney(sp)}</b>${cb?` (<span class="${cls(sp)}">${pct(sp/cb)}</span>)`:""}.</p>`:`<div class="empty">No transactions yet.</div>`}
+  </div>`;
+}
+
+const DISC="[Generated for Schrute Bucks Only, NOT a real tax form]";
+const mdy=iso=>{if(!/^\d{4}-\d\d-\d\d$/.test(iso))return iso;const [y,m,d]=iso.split("-");return m+"/"+d+"/"+y;};
+const acctNo=u=>"SB-"+String(Math.abs(Number(hashPw(u.name)))%1000000).padStart(6,"0");
+function taxYears(){
+  const ys=new Set([Number(TODAY_ISO.slice(0,4))]);
+  USER.tx.forEach(x=>ys.add(Number(x.date.slice(0,4))));
+  return [...ys].sort((a,b)=>b-a);
+}
+// every sale in that calendar year (stock or crypto); cash paid for a leftover fraction after a split counts as a sale too
+function salesFor(year){
+  return USER.tx.filter(x=>(x.type==="SELL"||x.type==="LIEU"||x.type==="COVER")&&x.date.startsWith(year+"-")).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id-b.id);
+}
+const saleVals=x=>x.type==="COVER"?{proceeds:x.proceeds,basis:x.basis,acq:x.acq,sold:x.shortDate,term:"S"}:{proceeds:x.amount,basis:x.basis,acq:x.acq||"Various",sold:x.date,term:x.term};
+function saleDesc(x){
+  const st=STOCKS[x.t];
+  if(x.type==="COVER") return x.sh+" sh "+x.t+" · "+st.name+" (short sale)";
+  if(x.type==="LIEU") return "Cash in lieu of a fractional share · "+x.t+" ("+st.name+")";
+  return isCr(x.t)?fmtNum(x.sh)+" "+x.t+" · "+st.name+" (crypto)":x.sh+" sh "+x.t+" · "+st.name;
+}
+function formTotals(rows){
+  const z=()=>({proceeds:0,basis:0,gain:0,n:0}),St=z(),Lt=z();
+  rows.forEach(x=>{const v=saleVals(x),b=v.term==="L"?Lt:St;b.proceeds+=v.proceeds;b.basis+=v.basis;b.gain+=x.pl;b.n++;});
+  [St,Lt].forEach(b=>{b.proceeds=r2(b.proceeds);b.basis=r2(b.basis);b.gain=r2(b.gain);});
+  return {St,Lt,all:{proceeds:r2(St.proceeds+Lt.proceeds),basis:r2(St.basis+Lt.basis),gain:r2(St.gain+Lt.gain),n:St.n+Lt.n}};
+}
+const FORM_NOTES=["Cost basis uses your average cost per share or coin. The holding period uses your most recent purchase, so a sale is long-term only if every purchase was held more than one year.","Wash sales are not tracked in Schrute Bucks.","Short sales are reported when you close them (buy the shares back). For a short sale, the date acquired is the day you bought the shares back, the date sold is the day you shorted, and the gain is always short-term.","Crypto sales are listed here for practice. In real life, crypto sales are generally reported on a different form (1099-DA)."];
+function formsView(){
+  const u=USER;
+  return `<div class="card"><h2>My Forms</h2><p class="explain" style="margin:0">These are practice tax forms. Real brokers send them in February; Schrute Bucks lets you make them any time. Each form lists your sales for one calendar year. Press <b>Generate Forms</b> to see it.</p></div>
+  ${taxYears().map(y=>formSection(y)).join("")}`;
+}
+function formSection(year){
+  const open=!!S.forms[year];
+  return `<div class="card irs" id="form-${year}">
+    <div class="irs-top"><div class="irs-id"><span class="big">1099-B</span><span class="disc">${DISC}</span></div>
+      <div class="irs-title"><b>Proceeds From Broker and Barter Exchange Transactions</b><br>Tax year ${year}</div></div>
+    <p class="explain" style="margin:0 0 10px">Shows every stock and crypto sale you made in calendar year ${year}.</p>
+    <div class="row"><button class="btn pri" data-genform="${year}">Generate Forms</button>${open?`<button class="btn" data-pdf1099="${year}">Download PDF</button><button class="btn" data-hideform="${year}">Hide form</button>`:""}</div>
+    <div id="fmsg-${year}"></div>
+    ${open?formBody(year):""}
+  </div>`;
+}
+function formBody(year){
+  const u=USER,rows=salesFor(year),T=formTotals(rows);
+  const tl=x=>saleVals(x).term==="L"?"Long-term":"Short-term";
+  const trs=rows.map(x=>`<tr><td class="l" style="white-space:normal">${esc(saleDesc(x))}</td><td class="l">${esc(mdy(saleVals(x).acq))}</td><td class="l">${esc(mdy(saleVals(x).sold))}</td><td>${money(saleVals(x).proceeds)}</td><td>${money(saleVals(x).basis)}</td><td class="${clsA(x.pl,x.t)}">${arrow(x.pl)}${sgnMoney(x.pl)}</td><td class="l">${tl(x)}</td></tr>`).join("");
+  const sum=(label,b)=>`<tr><td class="l" colspan="3">${label} (${b.n} sale${b.n===1?"":"s"})</td><td>${money(b.proceeds)}</td><td>${money(b.basis)}</td><td class="${cls(b.gain)}">${arrow(b.gain)}${sgnMoney(b.gain)}</td><td></td></tr>`;
+  return `<div style="margin-top:14px">
+    <div class="irs-parties">
+      <div><h4>PAYER / BROKER</h4>Schrute Bucks Practice Brokerage<br>100 Practice Way, Anytown, USA (fictional)</div>
+      <div><h4>RECIPIENT</h4>${esc(u.name)}<br>Account number: ${acctNo(u)}<br>TIN: XXX-XX-0000 (mock)</div>
+    </div>
+    <div class="fine" style="margin-bottom:8px">Date generated: ${mdy(TODAY_ISO)}</div>
+    ${rows.length?`<div class="tw"><table><thead><tr><th>1a. Description of property</th><th>1b. Date acquired</th><th>1c. Date sold</th><th>1d. Proceeds</th><th>1e. Cost basis</th><th>Gain / (loss)</th><th>Term</th></tr></thead><tbody>${trs}</tbody>
+      <tfoot>${T.St.n?sum("Short-term total",T.St):""}${T.Lt.n?sum("Long-term total",T.Lt):""}${sum("All sales",T.all)}</tfoot></table></div>`
+     :`<div class="empty">No stock or crypto sales in ${year}. Nothing to report on this form.</div>`}
+    <ul class="notes">${FORM_NOTES.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>
+  </div>`;
+}
+function make1099PDF(year){
+  const u=USER,rows=salesFor(year),T=formTotals(rows),{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
+  const L=12,R=198;let y=16;
+  const sg=n=>(n>0?"+":n<0?"-":"")+"$"+Math.abs(n).toFixed(2);
+  doc.setFont("helvetica","bold");doc.setFontSize(22);doc.setTextColor(25,25,25);doc.text("1099-B",L,y);
+  doc.setFontSize(10);doc.setTextColor(170,25,20);doc.text(DISC,L+32,y-1);
+  y+=8;doc.setFontSize(11);doc.setTextColor(25,25,25);doc.text("Proceeds From Broker and Barter Exchange Transactions",L,y);
+  y+=5;doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(91,98,112);doc.text("Tax year "+year+"   |   Date generated: "+mdy(TODAY_ISO),L,y);
+  y+=3;doc.setDrawColor(25,25,25);doc.setLineWidth(.6);doc.line(L,y,R,y);y+=7;
+  doc.setLineWidth(.2);doc.setDrawColor(200,205,214);
+  doc.roundedRect(L,y,90,22,2,2);doc.roundedRect(L+96,y,90,22,2,2);
+  doc.setFontSize(7.5);doc.setTextColor(91,98,112);doc.text("PAYER / BROKER",L+3,y+5);doc.text("RECIPIENT",L+99,y+5);
+  doc.setFontSize(9);doc.setTextColor(25,25,25);
+  doc.text(["Schrute Bucks Practice Brokerage","100 Practice Way, Anytown, USA (fictional)"],L+3,y+10);
+  doc.text([u.name,"Account number: "+acctNo(u),"TIN: XXX-XX-0000 (mock)"],L+99,y+10);
+  y+=30;
+  const cols=[["1a. Description of property",L,"left"],["1b. Acquired",L+64,"left"],["1c. Sold",L+88,"left"],["1d. Proceeds",L+128,"right"],["1e. Cost basis",L+150,"right"],["Gain/(loss)",L+172,"right"],["Term",L+175,"left"]];
+  const head=()=>{doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(91,98,112);cols.forEach(c=>doc.text(c[0],c[1],y,{align:c[2]}));y+=2;doc.setDrawColor(150,155,165);doc.line(L,y,R,y);y+=4.5;doc.setFont("helvetica","normal");};
+  if(!rows.length){doc.setFontSize(10);doc.setTextColor(25,25,25);doc.text("No stock or crypto sales in "+year+". Nothing to report on this form.",L,y);y+=8;}
+  else{
+    head();
+    rows.forEach(x=>{
+      const desc=doc.splitTextToSize(saleDesc(x).replace("·","-"),60).slice(0,2),h=Math.max(5.5,desc.length*4.2+1.5);
+      if(y+h>272){doc.addPage();y=16;head();}
+      doc.setFontSize(8);doc.setTextColor(25,25,25);
+      doc.text(desc,cols[0][1],y);
+      const v=saleVals(x);
+      doc.text(mdy(v.acq),cols[1][1],y);doc.text(mdy(v.sold),cols[2][1],y);
+      doc.text("$"+v.proceeds.toFixed(2),cols[3][1],y,{align:"right"});doc.text("$"+v.basis.toFixed(2),cols[4][1],y,{align:"right"});
+      doc.text(sg(x.pl),cols[5][1],y,{align:"right"});doc.text(v.term==="L"?"Long":"Short",cols[6][1]+14,y,{align:"center"});
+      y+=h;
+    });
+    doc.setDrawColor(150,155,165);doc.line(L,y-2,R,y-2);y+=2;
+    const tot=(label,b)=>{if(y>270){doc.addPage();y=16;}doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(25,25,25);doc.text(label+" ("+b.n+" sale"+(b.n===1?"":"s")+")",L,y);
+      doc.text("$"+b.proceeds.toFixed(2),cols[3][1],y,{align:"right"});doc.text("$"+b.basis.toFixed(2),cols[4][1],y,{align:"right"});doc.text(sg(b.gain),cols[5][1],y,{align:"right"});y+=5.5;};
+    if(T.St.n)tot("Short-term total",T.St);if(T.Lt.n)tot("Long-term total",T.Lt);tot("All sales",T.all);
+  }
+  y+=4;doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(91,98,112);
+  FORM_NOTES.forEach(n=>{const ls=doc.splitTextToSize("- "+n,R-L);if(y+ls.length*3.6>280){doc.addPage();y=16;}doc.text(ls,L,y);y+=ls.length*3.6+1.5;});
+  const pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(170,25,20);doc.text(DISC,105,288,{align:"center"});doc.setFont("helvetica","normal");doc.setFontSize(7);doc.setTextColor(140,145,155);doc.text("Page "+p+" of "+pages,R,292,{align:"right"});}
+  return doc.output("blob");
+}
+function defsView(){
+  const sec=(id,title,body)=>`<div class="card defs" id="def-${id}"><h2>${title}</h2>${body}</div>`;
+  return `<div class="card defs"><h2>Definitions &amp; how it works</h2>
+    <p>Plain-English explanations of what you can do in Schrute Bucks. You trade with <b>${money(START_CASH,0)} of pretend money</b>, so no real money is ever at risk and it is safe to experiment. Tap a topic to jump to it.</p>
+    <div class="toc">${[["stocks","Buying & selling stocks"],["crypto","Crypto"],["splits","Splits & reverse splits"],["div","Dividends"],["short","Short selling"],["1099","The 1099-B"],["tax","Taxes on sales"]].map(([k,l])=>`<button data-def="${k}">${l}</button>`).join("")}</div></div>
+  ${sec("stocks","Buying and selling stocks",`
+    <p>A <b>stock</b> (also called a <b>share</b>) is a tiny slice of ownership in a company. If the company does well, the price of your slice usually rises. If it does badly, the price usually falls. You make money when you <b>sell for more than you paid</b>.</p>
+    <ul>
+      <li><b>Buy</b> means you pay cash and receive shares. <b>Sell</b> means you give up shares and receive cash.</li>
+      <li><b>You can only buy whole shares of a stock.</b> You can buy 1 share or 7 shares, but not half a share. If one share costs $40, you need at least $40 to buy it. The “Buy max” button buys as many whole shares as your cash allows.</li>
+      <li><b>Profit or loss</b> = what you sold for minus what you paid. If you bought at several different prices, Schrute Bucks uses your <b>average cost per share</b>.</li>
+      <li><b>Market order:</b> buys or sells right now at today's price.</li>
+      <li><b>Limit order:</b> you pick the price. A buy limit waits until the price falls to your number or lower. A sell limit waits until the price rises to your number or higher. The cash or shares are set aside until it fills or you cancel it.</li>
+      <li><b>Account value</b> is your cash plus the value of everything you own. <b>Available to spend</b> is the cash that isn't set aside for orders or short collateral.</li>
+      <li>Prices are shown once per trading day (Monday to Friday). The candlestick chart shows each day's open, high, low and close; the line chart shows just the closing price.</li>
+    </ul>`)}
+  ${sec("crypto","Crypto and fractional coins",`
+    <p><b>Cryptocurrency</b> (“crypto”) is digital money that lives on a network of computers instead of in a bank. Bitcoin is the best-known one. People buy crypto hoping the price rises, just like a stock, but crypto prices often swing much more.</p>
+    <ul>
+      <li>Crypto shows up in the Market tab with a purple <span class="tag cr">Crypto</span> tag, and its price changes use <b>blue (up)</b> and <b>purple (down)</b> instead of green and red.</li>
+      <li><b>You can buy part of a coin.</b> One coin can cost thousands of dollars, so crypto can be split into tiny pieces, up to <b>6 decimal places</b> (for example 0.005 of a coin). Stocks can't do this here.</li>
+      <li>You can enter an order <b>in dollars</b> (“spend $100 on this coin”) or <b>in coins</b> (“buy 0.01 coin”).</li>
+      <li>The smallest crypto order is <b>$1</b>. Selling your whole position is always allowed, even if it is worth less than $1.</li>
+      <li>Crypto has <b>no splits and no dividends</b> in Schrute Bucks, and <b>it can't be shorted</b>.</li>
+      <li>Real crypto trades all day, every day. This practice version shows one price per weekday, like the stocks.</li>
+    </ul>`)}
+  ${sec("splits","Stock splits and reverse splits",`
+    <p>A company can change how many shares exist <b>without changing what the company is worth</b>. Think of cutting a pizza into more slices: more slices, same pizza.</p>
+    <h3>Stock split (for example 2-for-1)</h3>
+    <p>Each share becomes more shares, and the price per share drops by the same factor. In a <b>2-for-1 split</b> you get 2 shares for every 1 you had, and the price is cut roughly in half. Companies do this when the price per share has gotten high, to make shares feel more affordable.</p>
+    <div class="callout"><b>Example:</b> You own 10 shares at $100 = $1,000. After a 2-for-1 split you own 20 shares at $50 = $1,000. Your total value did not change.</div>
+    <h3>Reverse split (for example 1-for-10)</h3>
+    <p>The opposite: shares are combined into fewer shares and the price per share jumps. In a <b>1-for-10 reverse split</b> every 10 shares become 1 share and the price is about 10 times higher. Companies often do this when the price has become very low.</p>
+    <div class="callout"><b>Example:</b> You own 100 shares at $2 = $200. After a 1-for-10 reverse split you own 10 shares at $20 = $200.</div>
+    <h3>Leftover fractions</h3>
+    <p>Because stocks only come in whole shares, a split can leave a fraction (a 3-for-2 split turns 3 shares into 4.5). You keep the whole shares and the company pays you <b>cash in lieu</b> for the fraction. That cash counts as a small sale on your Transactions list and your tax form.</p>
+    <h3>Things to know</h3>
+    <ul><li>Charts show old prices <b>adjusted</b> for splits so you don't see a fake crash or jump. Splits are marked on the chart with <b>S</b> and reverse splits with <b>R</b>.</li>
+    <li>Open limit orders are adjusted for the split automatically (quantity and price), just like a real broker does.</li>
+    <li>A split does not make you richer or poorer. Your average cost per share changes to match.</li></ul>`)}
+  ${sec("div","Dividends",`
+    <p>A <b>dividend</b> is a payment a company makes to its shareholders out of its profits, usually in cash and usually on a regular schedule (often every three months). Not every company pays one, and some pay none at all.</p>
+    <ul>
+      <li>The amount is <b>per share</b>. If a company pays $0.50 per share and you own 10 shares, you receive $5.00.</li>
+      <li>In Schrute Bucks the cash lands in your account on the payment day and appears as a <b>Dividend</b> on your Transactions list. A <b>D</b> marks the day on the chart.</li>
+      <li>On the day it is paid, the stock price usually <b>dips by about the dividend</b>, because the company just handed that money out.</li>
+      <li>Use the <b>Pays dividends</b> filter on the Market tab to find companies that pay them. Crypto doesn't pay dividends here.</li>
+      <li>Dividends count as <b>income</b>, and real brokers report them on a different tax form (1099-DIV). The 1099-B in this app covers <b>sales</b> only.</li>
+    </ul>`)}
+  ${sec("short","Short selling",`
+    <p><b>Short selling</b> is a way to try to profit when you think a stock's price will <b>fall</b>. You borrow shares, sell them right away, and later <b>buy them back</b> (this is called <b>covering</b>) and return them.</p>
+    <div class="callout"><b>Example:</b> You short 10 shares at $50 and receive $500. The price falls to $40 and you cover for $400. You keep the $100 difference. If the price had <b>risen</b> to $60, covering would cost $600 and you'd lose $100.</div>
+    <h3>How to do it here</h3>
+    <ul>
+      <li>On a stock page, use the <b>Short</b> tab to open a short and the <b>Cover</b> tab to close it. Market and limit orders both work.</li>
+      <li>Shorting works for <b>stocks only</b>, in whole shares. You can't own a stock and be short it at the same time.</li>
+    </ul>
+    <h3>The risks</h3>
+    <div class="callout warn"><b>Losses can be bigger than what you put in.</b> When you buy a stock, the most you can lose is what you paid. A stock's price can rise without limit, so a short has no upper limit on losses.</div>
+    <ul>
+      <li><b>Collateral:</b> the broker needs proof you can cover a loss. Schrute Bucks keeps <b>${Math.round(COLLAT*100)}%</b> of the short's value locked: the sale money plus half again from your own cash. It is returned when you cover.</li>
+      <li><b>Dividends owed:</b> if the stock pays a dividend while you are short, you pay that dividend out of your cash.</li>
+      <li><b>Margin call:</b> if the price rises so much that your account value falls below <b>${Math.round(MAINT*100)}%</b> of what your shorts are worth, your shorts are bought back automatically, and you may have to sell other stocks to pay for it.</li>
+      <li>Splits adjust your short just like they would shares you own.</li>
+    </ul>`)}
+  ${sec("1099","What is a 1099-B?",`
+    <p>A <b>Form 1099-B</b> is a U.S. tax form that a broker sends to you and to the IRS (the tax agency) to report the stocks and other investments you <b>sold</b> during a calendar year. Real brokers send it in February for the year before.</p>
+    <h3>What's on it</h3>
+    <ul>
+      <li><b>Description:</b> what you sold (for example “10 sh ABCD”).</li>
+      <li><b>Date acquired</b> and <b>date sold:</b> when you bought and when you sold.</li>
+      <li><b>Proceeds:</b> the money you received from the sale.</li>
+      <li><b>Cost basis:</b> what you paid for what you sold.</li>
+      <li><b>Gain or (loss):</b> proceeds minus cost basis. Parentheses mean a loss.</li>
+      <li><b>Short-term or long-term:</b> how long you held it (see the tax section).</li>
+    </ul>
+    <h3>What it's used for</h3>
+    <p>Because the IRS gets a copy, your sales are already on record. You use the form to fill in your own tax return and <b>work out the tax you owe on your gains</b>. Only <b>sales</b> are reported. Buying a stock and just holding it does not create a 1099-B.</p>
+    <h3>In Schrute Bucks</h3>
+    <ul>
+      <li>Open the <b>My Forms</b> tab. There is one section for each calendar year. Press <b>Generate Forms</b> to see every stock and crypto sale from that year. (Real forms arrive in February, but here you can make one any time.)</li>
+      <li>Short sales appear when you <b>cover</b>, and cash paid for split fractions appears as a sale too.</li>
+      <li>You can download a PDF copy. Each form says <b>${DISC}</b>. It is a practice form for learning only. It cannot be filed with the IRS.</li>
+    </ul>`)}
+  ${sec("tax","How taxes work on stock sales",`
+    <div class="callout warn">This is a simple overview for learning, based on U.S. rules. It is <b>not tax advice</b>, and the rules have many details and exceptions. For real money, check with a tax professional or the IRS.</div>
+    <h3>You only owe tax when you sell</h3>
+    <p>If a stock you own goes up, that is an <b>unrealized</b> gain, and there is no tax yet. When you sell it, the gain becomes <b>realized</b> and counts for that year's taxes. Losing money works the same way: a loss counts when you sell.</p>
+    <h3>Capital gains: short-term vs. long-term</h3>
+    <ul>
+      <li><b>Short-term:</b> you owned it for <b>one year or less</b>. The gain is taxed like ordinary income, at your normal tax rate.</li>
+      <li><b>Long-term:</b> you owned it for <b>more than one year</b>. The gain is usually taxed at a <b>lower rate</b> (0%, 15% or 20% for most people, depending on income).</li>
+      <li>That's why patient investors can keep more of their profit. Waiting past one year can lower the tax on the same gain.</li>
+      <li>Short sales are <b>always treated as short-term</b>.</li>
+    </ul>
+    <h3>Cost basis</h3>
+    <p>Your <b>cost basis</b> is what you paid. Your gain is the sale price minus that. If you bought at different prices, this app uses your <b>average cost</b>. Splits don't change your total cost basis, only the cost per share.</p>
+    <h3>Losses</h3>
+    <ul>
+      <li>Capital losses first cancel out capital gains from the same year.</li>
+      <li>If you still have losses left over, up to <b>$3,000</b> a year can reduce your other income, and the rest can be carried into future years.</li>
+      <li><b>Wash sale rule:</b> if you sell at a loss and buy the same stock again within 30 days before or after, you generally can't claim that loss right away. Schrute Bucks doesn't track this, but real brokers do.</li>
+    </ul>
+    <h3>Example</h3>
+    <div class="callout">You buy 10 shares at $20 ($200) and sell them 8 months later at $30 ($300). Proceeds $300 − cost basis $200 = <b>$100 short-term gain</b>. If you had waited more than a year, the same $100 would be a long-term gain, usually taxed at a lower rate.</div>
+    <h3>Dividends and crypto</h3>
+    <ul>
+      <li><b>Dividends</b> are income. Real brokers report them on Form 1099-DIV, and they are taxed in the year you receive them.</li>
+      <li><b>Crypto</b> sales are taxed like stock sales (the IRS treats crypto as property), with the same short-term and long-term rules. Real brokers generally report crypto on a newer form, <b>1099-DA</b>. This app lists crypto sales on the practice 1099-B so you can see them all in one place.</li>
+    </ul>`)}
+  <div class="card defs"><h2>Quick glossary</h2><div class="tw"><table><tbody>
+    ${[["Ticker","The short code for a stock or coin (like APXC or BTRN)."],["Share","One unit of ownership in a company."],["Portfolio","Everything you own: cash, stocks, coins, and shorts."],["Market order","Buy or sell right now at today's price."],["Limit order","Buy or sell only at your chosen price or better."],["Cost basis","What you paid for something you later sell."],["Realized / unrealized","Realized gains are locked in by selling. Unrealized gains are on paper only."],["Split / reverse split","More shares at a lower price / fewer shares at a higher price. Value stays the same."],["Dividend","A cash payment to shareholders, per share owned."],["Short / cover","Sell borrowed shares hoping the price falls / buy them back to close it."],["Collateral","Money held back to make sure a short's losses can be paid."],["Margin call","An automatic buy-back when a short is losing too much."],["Short-term / long-term","Held one year or less / held more than one year (for tax rates)."],["1099-B","The tax form that reports your sales for a year."]].map(([k,v])=>`<tr><td class="l" style="white-space:nowrap"><b>${k}</b></td><td class="l" style="white-space:normal">${v}</td></tr>`).join("")}
+  </tbody></table></div></div>`;
+}
+/* ---------- NEWS (practice newsroom) ----------
+   LIVE SWAP POINT: the real app should replace buildNews() with a real news / earnings-call feed (and real index levels in
+   indexData()), returning articles in this same shape:
+   {id, date:"YYYY-MM-DD", k:dayNumber, type:"market"|"earnings"|"company", idx:["NASDAQ","S&P 500"], tickers:["APXC"],
+    headline, source, summary, body:["paragraph",...], earn:{...}|null, url:"link to the original article"}            */
+const IDX_MEMBERS={
+  "NASDAQ":["APXC","NEXA","QBIT","LMNT","SKYB","SOLR","STRM","PLAY","TRLB"],
+  "S&P 500":["APXC","LMNT","HRTH","GRNL","VRDN","MDCR","FRGE","BLUE","COIL"]};
+const idxOf=t=>Object.keys(IDX_MEMBERS).filter(n=>IDX_MEMBERS[n].includes(t));
+const NEWS_SRC="Schrute Bucks Practice Newsroom";
+const pcs=x=>(x>0?"+":x<0?"−":"")+Math.abs(x*100).toFixed(2)+"%";
+const _nc={};
+function adjRet(t,k){const a=adjSeries(t,0),i=k+HIST;return i<1?0:a.c[i]/a.c[i-1]-1;}
+// equal-weighted practice index built from the member stocks, starting at 1,000
+function indexData(name){
+  if(_nc[name]) return _nc[name];
+  const lv=[1000],m=IDX_MEMBERS[name];
+  for(let i=1;i<=HIST;i++){const r=m.reduce((s,t)=>s+adjRet(t,i-HIST),0)/m.length;lv.push(lv[i-1]*(1+r));}
+  return _nc[name]={lv};
+}
+const idxChg=(name,days)=>{const lv=indexData(name).lv,n=lv.length-1;return lv[n]/lv[Math.max(0,n-days)]-1;};
+const fmtMoneyM=m=>m>=1000?"$"+(m/1000).toFixed(2)+" billion":"$"+Math.round(m)+" million";
+const SECTOR_CALL={
+ "Technology":["Management pointed to strong demand for its cloud and AI products.","The company said it will invest more in new product launches next quarter.","Executives noted that some customers are taking longer to sign large contracts."],
+ "Consumer Staples":["Executives said shoppers are choosing store brands more often.","Management said lower shipping costs helped profit margins.","The company expects steady demand heading into the holidays."],
+ "Industrials":["Management said travel demand stayed strong, but fuel costs remain a worry.","Executives said they plan to add routes and upgrade older equipment.","The company said it is working to cut costs as competition heats up."],
+ "Energy":["Executives said higher energy prices helped results this quarter.","Management highlighted new projects expected to start producing next year.","The company said weather and supply issues could change its outlook."],
+ "Health Care":["Management said patient visits rose compared with last year.","Executives highlighted progress on new treatments in testing.","The company said rules from regulators could affect future pricing."],
+ "Communication":["Management said it added subscribers and players during the quarter.","Executives said advertising sales were uneven.","The company plans to spend more on new shows and games."],
+ "Consumer Discretionary":["Executives said customers are still buying, but are comparing prices more carefully.","Management said new products arrive next quarter.","The company said higher material costs are squeezing margins."],
+ "Financials":["Management said lending grew modestly during the quarter.","Executives said interest rates helped income but could change.","The company said fewer customers missed loan payments than expected."],
+ "Utilities":["Management said regulators approved a small rate increase.","Executives said hot weather lifted power use.","The company plans to keep investing in cleaner power."]};
+function qLabel(iso){const [y,m]=iso.split("-").map(Number),qi=Math.floor((m-1)/3);return qi===0?"Q4 "+(y-1):"Q"+qi+" "+y;}
+function buildNews(){
+  const out=[],stocks=COMPANIES.filter(c=>c.kind!=="crypto");
+  // --- earnings recaps: one report about every 63 trading days per company ---
+  const earnK={};
+  for(const c of stocks){
+    earnK[c.t]=[];
+    for(let i=0;i<3;i++){
+      const k=-(((c.seed*7)%58)+3)-63*i, a=adjSeries(c.t,0), j=k+HIST;
+      if(j<2||j+1>HIST) continue;
+      earnK[c.t].push(k);
+      const react=a.c[j+1]/a.c[j]-1, rr=mulberry32(c.seed*131+i*17+Math.abs(k));
+      const epsE=r2(Math.max(.02,a.c[j]/(18+rr()*12)/4)), sur=clamp(react*.5+(rr()-.5)*.08,-.25,.25), epsA=r2(Math.max(.01,epsE*(1+sur)));
+      const revE=Math.round(200+(c.seed%7)*130+rr()*80), revA=Math.round(revE*(1+sur*.4+(rr()-.4)*.01)), yoy=Math.round((rr()*20-3+sur*40)*10)/10;
+      const guide=sur>.04?"raised":sur<-.04?"lowered":"reaffirmed";
+      const beat=epsA>epsE?"beat":epsA<epsE?"missed":"matched", q=qLabel(dateOf(k));
+      const calls=SECTOR_CALL[c.sector].slice().sort(()=>rr()-.5).slice(0,2);
+      out.push({id:"earn-"+c.t+"-"+k,k,date:dateOf(k),type:"earnings",idx:idxOf(c.t),tickers:[c.t],source:NEWS_SRC,
+        headline:c.name+" "+(beat==="beat"?"beats":beat==="missed"?"misses":"meets")+" estimates for "+q+"; shares "+(react>=0?"rise":"fall")+" "+Math.abs(react*100).toFixed(1)+"%",
+        summary:c.name+" reported "+q+" earnings per share of $"+epsA.toFixed(2)+" against Wall Street's $"+epsE.toFixed(2)+" estimate and "+(guide==="reaffirmed"?"kept":guide)+" its outlook for the year.",
+        earn:{q,epsA,epsE,revA,revE,yoy,guide,react},
+        body:["Revenue came in at "+fmtMoneyM(revA)+", "+(revA>=revE?"above":"below")+" analysts' estimate of "+fmtMoneyM(revE)+", and "+(yoy>=0?"up ":"down ")+Math.abs(yoy).toFixed(1)+"% from a year earlier.",
+          "On the earnings call, "+calls[0].charAt(0).toLowerCase()+calls[0].slice(1)+" "+calls[1],
+          "The company "+(guide==="reaffirmed"?"reaffirmed":guide)+" its full-year outlook. The report came after the market closed. On the next trading day the stock "+(react>=0?"rose ":"fell ")+Math.abs(react*100).toFixed(1)+"%.",
+          "What to learn: investors compare a company's results with what analysts expected. A company can make a profit and still see its stock fall if the results are worse than hoped."]});
+    }
+  }
+  // --- company news: splits, dividends and big one-day moves (last ~90 days) ---
+  for(const c of stocks){
+    const st=STOCKS[c.t],a=adjSeries(c.t,0);
+    for(const e of st.events){
+      if(e.k<-90||e.k>0) continue;
+      if(e.type==="split") out.push({id:"split-"+c.t+"-"+e.k,k:e.k,date:dateOf(e.k),type:"company",idx:idxOf(c.t),tickers:[c.t],source:NEWS_SRC,
+        headline:c.name+" "+(e.ratio>1?"does a "+ratioLabel(e.ratio)+" stock split":"does a "+ratioLabel(e.ratio)+" reverse split"),
+        summary:e.ratio>1?c.name+" split its shares "+ratioLabel(e.ratio)+" today. Shareholders get more shares at a lower price each.":c.name+" combined its shares "+ratioLabel(e.ratio)+" today. Shareholders get fewer shares at a higher price each.",
+        body:[e.ratio>1?"Companies often split their stock when the price per share has grown high, to make each share easier to buy.":"Companies often do a reverse split when the price per share has fallen very low.","A split does not change what the company is worth or the value of what you own. Your total stays the same while the number of shares and the price per share change. Charts show older prices adjusted for the split."],earn:null});
+    else out.push({id:"div-"+c.t+"-"+e.k,k:e.k,date:dateOf(e.k),type:"company",idx:idxOf(c.t),tickers:[c.t],source:NEWS_SRC,
+        headline:c.name+" pays a dividend of $"+e.amt.toFixed(2)+" per share",
+        summary:"Shareholders of "+c.name+" received $"+e.amt.toFixed(2)+" in cash for every share they own.",
+        body:["The company shares part of its profit with owners. Own 10 shares and you receive $"+(e.amt*10).toFixed(2)+".","The stock price usually dips by about the dividend amount on the day it is paid."],earn:null});
+    }
+    // biggest one-day mover in the last 60 days
+    let best=null;for(let k=-60;k<=0;k++){const r=adjRet(c.t,k);if(Math.abs(r)>=.06&&(!best||Math.abs(r)>Math.abs(best.r)))best={k,r};}
+    if(best){
+      const j=best.k+HIST,v20=a.v.slice(Math.max(0,j-20),j).reduce((x,y)=>x+y,0)/20,mult=a.v[j]/v20,near=earnK[c.t].find(ke=>best.k-ke>=1&&best.k-ke<=2);
+      out.push({id:"move-"+c.t+"-"+best.k,k:best.k,date:dateOf(best.k),type:"company",idx:idxOf(c.t),tickers:[c.t],source:NEWS_SRC,
+        headline:c.name+" "+(best.r>0?"jumps ":"tumbles ")+Math.abs(best.r*100).toFixed(1)+"% in heavy trading",
+        summary:c.t+" closed at $"+a.c[j].toFixed(2)+", "+(best.r>0?"up ":"down ")+Math.abs(best.r*100).toFixed(1)+"% on the day, with trading volume about "+mult.toFixed(1)+" times its recent average.",
+        body:["Moves this large in one day are uncommon for "+c.name+". Volume (the number of shares traded) was about "+mult.toFixed(1)+" times the average of the previous 20 days.",near?"The move came right after the company's earnings report.":"No earnings report or other company announcement was scheduled in the last two days.","What to learn: big price moves on high volume mean many investors changed their minds at once."],earn:null});
+    }
+  }
+  // --- daily market wraps for each index (last 8 trading days) ---
+  for(const name of Object.keys(IDX_MEMBERS)){
+    const mem=IDX_MEMBERS[name],lv=indexData(name).lv;
+    for(let k=-7;k<=0;k++){
+      const r=lv[k+HIST]/lv[k+HIST-1]-1,rows=mem.map(t=>({t,r:adjRet(t,k)})).sort((x,y)=>y.r-x.r),adv=rows.filter(x=>x.r>0).length;
+      const sec={};mem.forEach(t=>{const sct=STOCKS[t].sector;(sec[sct]=sec[sct]||[]).push(adjRet(t,k));});
+      const sr=Object.keys(sec).map(x=>({s:x,r:sec[x].reduce((p,q)=>p+q,0)/sec[x].length})).sort((x,y)=>y.r-x.r);
+      const verb=Math.abs(r)<.0015?"is little changed":r>0?(r>=.01?"climbs":"edges higher"):(r<=-.01?"slides":"edges lower");
+      const lead=r>=0?sr[0]:sr[sr.length-1];
+      const nm=t=>STOCKS[t].name;
+      out.push({id:"mkt-"+name+"-"+k,k,date:dateOf(k),type:"market",idx:[name],tickers:[rows[0].t,rows[rows.length-1].t],source:NEWS_SRC,
+        headline:"Practice "+name+" "+verb+" as "+lead.s+" "+(lead.r>=0?"leads":"lags"),
+        summary:"The practice "+name+" index "+(r>=0?"rose ":"fell ")+Math.abs(r*100).toFixed(2)+"% to "+lv[k+HIST].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})+", with "+adv+" of "+mem.length+" stocks higher.",
+        body:["Top gainers: "+rows.slice(0,2).map(x=>nm(x.t)+" ("+pcs(x.r)+")").join(", ")+". Biggest decliners: "+rows.slice(-2).reverse().map(x=>nm(x.t)+" ("+pcs(x.r)+")").join(", ")+".",
+          sr[0].s+" was the strongest sector ("+pcs(sr[0].r)+") and "+sr[sr.length-1].s+" the weakest ("+pcs(sr[sr.length-1].r)+").",
+          "Over the past month the index is "+(idxChg(name,21)>=0?"up ":"down ")+Math.abs(idxChg(name,21)*100).toFixed(1)+"%.",
+          "What to learn: an index tracks a group of stocks together, so it shows how the market as a whole is doing."],earn:null});
+    }
+  }
+  const rank={market:0,earnings:1,company:2};
+  return out.sort((x,y)=>y.k-x.k||rank[x.type]-rank[y.type]);
+}
+const TYPE_NAME={market:"Market wrap",earnings:"Earnings recap",company:"Company news"};
+function articleCard(a,skipChip){
+  const rel=a.tickers.filter(t=>t!==skipChip).map(t=>{const r=adjRet(t,0);return `<button data-open="${t}" aria-label="Open ${t}"><b>${t}</b> ${money(closeAt(t,0))} <span class="${cls(r)}">${arrow(r)}${pcs(r)}</span></button>`;}).join("");
+  const e=a.earn,tbl=e?`<div class="tw" style="margin-top:8px"><table><thead><tr><th></th><th>Reported</th><th>Expected</th></tr></thead><tbody>
+    <tr><td class="l">Earnings per share</td><td>$${e.epsA.toFixed(2)}</td><td>$${e.epsE.toFixed(2)}</td></tr>
+    <tr><td class="l">Revenue</td><td>${fmtMoneyM(e.revA)}</td><td>${fmtMoneyM(e.revE)}</td></tr>
+    <tr><td class="l">Stock next day</td><td colspan="2" class="${cls(e.react)}">${arrow(e.react)}${pcs(e.react)}</td></tr></tbody></table></div>`:"";
+  return `<article class="card art"><div class="meta"><span>${fdate(a.date)}</span><span class="tag ty">${TYPE_NAME[a.type]}</span>${a.idx.map(i=>`<span class="tag ix">${i}</span>`).join("")}<span>· ${esc(a.source)}</span></div>
+    <h3>${esc(a.headline)}</h3><p style="margin:0">${esc(a.summary)}</p>${tbl}
+    <details><summary>${a.type==="earnings"?"Read the call recap":"Read more"}</summary>${a.body.map(x=>`<p>${esc(x)}</p>`).join("")}</details>
+    ${rel?`<div class="chips">${rel}</div>`:""}</article>`;
+}
+function stockNews(t){
+  if(isCr(t)) return `<div class="card"><h2>News about ${t}</h2><div class="empty">News is available for NASDAQ and S&amp;P 500 stocks. There are no news articles for coins in this version.</div></div>`;
+  const mine=buildNews().filter(a=>a.tickers.includes(t)),show=mine.slice(0,5);
+  return `<div class="card" style="margin-bottom:0"><h2 style="margin-bottom:4px">News about ${esc(STOCKS[t].name)} (${t})</h2><div class="sub" style="margin-bottom:10px">Earnings recaps, company news and market wraps that mention ${t}. Newest first.</div>
+    ${show.length?show.map(a=>articleCard(a,t)).join(""):`<div class="empty">No news about ${t} yet.</div>`}
+    ${mine.length>show.length?`<button class="btn" data-newsfor="${t}">See all ${mine.length} articles about ${t}</button>`:""}</div>`;
+}
+function newsView(){
+  const all=buildNews(),f=S;
+  const list=all.filter(a=>(f.nIdx==="ALL"||a.idx.includes(f.nIdx))&&(f.nType==="ALL"||a.type===f.nType)&&(f.nT==="ALL"||a.tickers.includes(f.nT)));
+  const tks=[...new Set(all.flatMap(a=>a.tickers))].sort();
+  const snap=Object.keys(IDX_MEMBERS).map(n=>{
+    const lv=indexData(n).lv,d1=idxChg(n,1),row=(l,d)=>{const x=idxChg(n,d);return `<span>${l} <b class="${cls(x)}">${arrow(x)}${pcs(x)}</b></span>`;};
+    return `<div class="card"><div class="k sub">${n} <span class="fine">(practice index of ${IDX_MEMBERS[n].length} companies)</span></div>
+      <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="nlevel">${lv[lv.length-1].toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</div><div class="${cls(d1)}">${arrow(d1)}${pcs(d1)} today</div></div>${sparkline(lv.slice(-63),110,40)}</div>
+      <div class="nrow">${row("1 week",5)}${row("1 month",21)}${row("3 months",63)}${row("1 year",252)}</div></div>`;}).join("");
+  const seg=(key,opts)=>`<span class="seg" role="group">${opts.map(([v,l])=>`<button data-n${key}="${v}" class="${f["n"+key]===v?"on":""}">${l}</button>`).join("")}</span>`;
+  const shown=list.slice(0,f.nShow);
+  const arts=shown.map(a=>articleCard(a)).join("");
+  return `<div class="banner"><b>Practice news.</b> These articles are written by Schrute Bucks about the practice companies and match the prices you see. The real app will show real articles, earnings call recaps and index performance for NASDAQ and S&amp;P&nbsp;500 companies.</div>
+  <div class="nsnap">${snap}</div>
+  <div class="card"><div class="row" style="gap:12px">
+    ${seg("Idx",[["ALL","All"],["NASDAQ","NASDAQ"],["S&P 500","S&P 500"]])}
+    ${seg("Type",[["ALL","All news"],["market","Market wraps"],["earnings","Earnings"],["company","Company"]])}
+    <div style="width:150px"><label for="nstock" class="sr">Stock</label><select id="nstock"><option value="ALL">All stocks</option>${tks.map(t=>`<option value="${t}" ${f.nT===t?"selected":""}>${t} · ${esc(STOCKS[t].name)}</option>`).join("")}</select></div>
+  </div></div>
+  ${shown.length?arts:`<div class="card"><div class="empty">No articles match those filters.</div></div>`}
+  ${list.length>shown.length?`<p style="text-align:center"><button class="btn" id="nmore">Show more (${list.length-shown.length} more)</button></p>`:""}`;
+}
+const SEMESTERS=["Fall","Spring"],GRADES=["6th Grade","7th Grade","8th Grade"],PERIODS=["1st Period","2nd Period","3rd Period","4th Period","5th Period","6th Period"];
+const profileLine=u=>{const p=u.profile||{};return [u.school?schoolName(u.school):"",u.teacher?"Teacher: "+teacherName(u.teacher):"",p.grade,p.period,p.semester].filter(Boolean).join(" · ");};
+const optsHTML=(list,cur)=>list.map(o=>`<option value="${esc(o)}" ${cur===o?"selected":""}>${esc(o)}</option>`).join("");
+const schoolOpts=cur=>`<option value="">Choose…</option>`+(DB.schools||[]).map(x=>`<option value="${esc(x.id)}" ${cur===x.id?"selected":""}>${esc(x.name)}</option>`).join("");
+const teacherOpts=(sid,cur)=>`<option value="">${sid?"Choose…":"Choose a school first"}</option>`+teachersOf(sid).map(x=>`<option value="${esc(x.k)}" ${cur===x.k?"selected":""}>${esc(x.name)}</option>`).join("");
+function profileView(){
+  const u=USER,p=u.profile,msg=S.setMsg&&S.setMsg.k==="profile"?`<div class="msg ${S.setMsg.ok?"ok":"err"}" role="status">${esc(S.setMsg.msg)}</div>`:"";
+  if(!isStudent(u)) return `<div class="card setcard"><h2>Personal Information</h2>
+    <div class="form2"><div class="field"><label>Name</label><b>${esc(u.name)}</b></div><div class="field"><label>Account type</label><b>${ROLE_NAME[u.role]}</b></div>${u.role!=="sysadmin"?`<div class="field"><label>School</label><b>${esc(schoolName(u.school))}</b></div>`:""}</div>
+    <p class="explain" style="margin:8px 0 0">Your school and account type are set by your administrator. You can change your email and password in Account Settings.</p></div>`;
+  const sel=(id,label,inner,dis)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}" ${dis?"disabled":""}>${inner}</select></div>`;
+  return `<div class="card setcard"><h2>Personal Information</h2>
+    <p class="explain" style="margin:0 0 12px">Pick your school and teacher so your teacher can see your work. This also shows on your PDF report.</p>
+    <div class="field" style="max-width:380px"><label>Name</label><div><b>${esc(u.name)}</b> <span class="fine">(this is your sign-in name)</span></div></div>
+    <div class="form2">
+      ${sel("pi-school","School",schoolOpts(u.school))}
+      ${sel("pi-teacher","Teacher",teacherOpts(u.school,u.teacher),!u.school)}
+      ${sel("pi-sem","Semester",`<option value="">Choose…</option>`+optsHTML(SEMESTERS,p.semester))}
+      ${sel("pi-grade","Grade",`<option value="">Choose…</option>`+optsHTML(GRADES,p.grade))}
+      ${sel("pi-period","Period",`<option value="">Choose…</option>`+optsHTML(PERIODS,p.period))}
+    </div>
+    <div class="row" style="margin-top:6px"><button class="btn pri" id="pi-save">Save</button></div>${msg}
+  </div>`;
+}
+function settingsView(){
+  const u=USER,m=k=>S.setMsg&&S.setMsg.k===k?`<div class="msg ${S.setMsg.ok?"ok":"err"}" role="status">${esc(S.setMsg.msg)}</div>`:"";
+  return `<div class="card setcard"><h2>Email</h2>
+    <p class="explain" style="margin:0 0 12px">${u.email?"Your email is <b>"+esc(u.email)+"</b>.":"You haven't added an email yet."} Leave the box empty and save to remove it.</p>
+    <div class="field" style="max-width:380px"><label for="as-email">Email address</label><input id="as-email" type="email" autocomplete="email" value="${esc(u.email)}" placeholder="name@example.com"></div>
+    <button class="btn pri" id="as-email-save">Save email</button>${m("email")}</div>
+  <div class="card setcard"><h2>Password</h2>
+    <p class="explain" style="margin:0 0 12px">Use at least 4 characters. You will need your current password.</p>
+    <div class="form2">
+      <div class="field"><label for="as-cur">Current password</label><input id="as-cur" type="password" autocomplete="current-password"></div>
+      <div class="field"><label for="as-new">New password</label><input id="as-new" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="as-new2">Type the new password again</label><input id="as-new2" type="password" autocomplete="new-password"></div>
+    </div>
+    <button class="btn pri" id="as-pw-save">Change password</button>${m("pw")}</div>
+  <div class="card setcard"><h2>Appearance</h2>
+    <p class="explain" style="margin:0 0 12px">Choose how Schrute Bucks looks. It is saved to your account.</p>
+    <div class="seg" role="group" aria-label="Light or dark mode"><button data-theme-set="light" class="${u.theme==="dark"?"":"on"}" aria-pressed="${u.theme!=="dark"}">☀ Light mode</button><button data-theme-set="dark" class="${u.theme==="dark"?"on":""}" aria-pressed="${u.theme==="dark"}">☾ Dark mode</button></div>
+    ${m("theme")}</div>`;
+}
+/* ---------- staff: schools, people, one person ---------- */
+const mmsg=k=>S.mm&&S.mm.k===k?`<div class="msg ${S.mm.ok?"ok":"err"}" role="status">${esc(S.mm.msg)}</div>`:"";
+function schoolsView(){
+  const rows=(DB.schools||[]).map(x=>{const us=Object.values(DB.users).filter(u=>u.school===x.id);const c=r=>us.filter(u=>(u.role||"student")===r).length,ed=S.editSchool===x.id,arm=S.delSchool===x.id;
+    return `<tr><td class="l">${ed?`<label class="sr" for="sc-edit">School name</label><input id="sc-edit" type="text" maxlength="60" value="${esc(x.name)}" style="min-width:220px">`:`<b>${esc(x.name)}</b>`}</td><td>${c("admin")}</td><td>${c("teacher")}</td><td>${c("student")}</td>
+      <td style="white-space:nowrap">${ed?`<button class="btn pri sm" data-scsave="${esc(x.id)}">Save</button> <button class="btn sm" id="sc-cancel">Cancel</button>`
+        :`<button class="btn sm" data-viewschool="${esc(x.id)}">See people</button> <button class="btn sm" data-scedit="${esc(x.id)}">Edit</button> <button class="btn sm ${arm?"pri":""}" data-scdel="${esc(x.id)}">${arm?"Really remove? Click again":"Remove"}</button>`}</td></tr>`;}).join("");
+  return `<div class="card"><h2>Schools</h2><p class="explain" style="margin:0 0 10px">Every school is separate. School administrators and teachers only see people in their own school. Use Edit to fix a name. Remove only works for a school with no people in it, so it is safe for fixing a school added by mistake.</p>
+    ${mmsg("school")}
+    <div class="tw"><table><thead><tr><th class="l">School</th><th>Administrators</th><th>Teachers</th><th>Students</th><th></th></tr></thead><tbody>${rows||`<tr><td class="l" colspan="5">No schools yet.</td></tr>`}</tbody></table></div></div>
+  <div class="card setcard"><h2>Add a school</h2><div class="field" style="max-width:380px"><label for="sc-name">School name</label><input id="sc-name" type="text" maxlength="60"></div>
+    <button class="btn pri" id="sc-add">Add school</button></div>`;
+}
+function peopleView(){
+  const v=USER,all=visibleUsers(v),f=S;
+  let list=all.filter(({u})=>(f.pfSchool==="ALL"||u.school===f.pfSchool)&&(f.pfRole==="ALL"||(u.role||"student")===f.pfRole)&&(f.pfTeacher==="ALL"||u.teacher===f.pfTeacher)&&(!f.pfQ||u.name.toLowerCase().includes(f.pfQ.toLowerCase())));
+  list.sort((a,b)=>RANK[b.u.role||"student"]-RANK[a.u.role||"student"]||a.u.name.localeCompare(b.u.name));
+  const cols=[["Name",1],["Role",v.role!=="teacher"],["School",v.role==="sysadmin"],["Teacher",v.role!=="teacher"],["Grade",1],["Period",1],["Semester",1],["Account value",1],["Return",1],["Actions",1]].filter(c=>c[1]).map(c=>c[0]);
+  const row=({k,u})=>{const st=isStudent(u),s=st?stats(u):null;
+    const cells={"Name":`<td class="l"><b>${esc(u.name)}</b></td>`,"Role":`<td class="l">${ROLE_NAME[u.role||"student"]}</td>`,"School":`<td class="l">${esc(schoolName(u.school))}</td>`,"Teacher":`<td class="l">${st?esc(teacherName(u.teacher)):"—"}</td>`,
+      "Grade":`<td>${st&&u.profile.grade?esc(u.profile.grade):"—"}</td>`,"Period":`<td>${st&&u.profile.period?esc(u.profile.period):"—"}</td>`,"Semester":`<td>${st&&u.profile.semester?esc(u.profile.semester):"—"}</td>`,
+      "Account value":`<td>${st?money(s.total):"—"}</td>`,"Return":`<td class="${st?cls(s.ret):""}">${st?arrow(s.ret)+pct(s.retPct):"—"}</td>`,
+      "Actions":`<td style="white-space:nowrap">${canManage(v,u)?`<button class="btn sm">Edit</button> <button class="btn sm ${S.delUser===k?"pri":""}" data-udel="${esc(k)}">${S.delUser===k?"Really remove? Click again":"Remove"}</button>`:""}</td>`};
+    return `<tr class="click" data-person="${esc(k)}">${cols.map(c=>cells[c]).join("")}</tr>`;};
+  const filt=[];
+  if(v.role==="sysadmin") filt.push(`<div><label for="pf-school">School</label><select id="pf-school"><option value="ALL">All schools</option>${(DB.schools||[]).map(x=>`<option value="${esc(x.id)}" ${f.pfSchool===x.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>`);
+  if(v.role!=="teacher") filt.push(`<div><label for="pf-role">Account type</label><select id="pf-role"><option value="ALL">All types</option>${["sysadmin","admin","teacher","student"].filter(r=>v.role==="sysadmin"||r!=="sysadmin").map(r=>`<option value="${r}" ${f.pfRole===r?"selected":""}>${ROLE_NAME[r]}</option>`).join("")}</select></div>`);
+  if(v.role!=="teacher") filt.push(`<div><label for="pf-teacher">Teacher</label><select id="pf-teacher"><option value="ALL">All teachers</option>${Object.keys(DB.users).filter(k=>DB.users[k].role==="teacher"&&canSee(v,DB.users[k])).sort().map(k=>`<option value="${esc(k)}" ${f.pfTeacher===k?"selected":""}>${esc(DB.users[k].name)}</option>`).join("")}</select></div>`);
+  filt.push(`<div><label for="pq">Search by name</label><input id="pq" type="search" value="${esc(f.pfQ)}"></div>`);
+  const title=v.role==="teacher"?"My Students":v.role==="admin"?"People at "+schoolName(v.school):"People";
+  const sub=v.role==="teacher"?"Students who picked you as their teacher. You can't see other teachers' classes.":v.role==="admin"?"Everyone at your school. You can't see other schools.":"Everyone in the system, across all schools.";
+  return `<div class="card"><h2>${esc(title)}</h2><p class="explain" style="margin:0 0 10px">${sub} Click a row, or Edit, to open it.</p>
+    ${mmsg("people")}
+    <div class="filters">${filt.join("")}</div>
+    ${list.length?`<div class="tw"><table><thead><tr>${cols.map(c=>`<th class="${["Name","Role","School","Teacher"].includes(c)?"l":""}">${c==="Actions"?"":c}</th>`).join("")}</tr></thead><tbody>${list.map(row).join("")}</tbody></table></div><div class="fine" style="margin-top:8px">${list.length} of ${all.length} shown</div>`
+      :`<div class="empty">${all.length?"No one matches those filters.":v.role==="teacher"?"No students have picked you as their teacher yet. Students choose their school and teacher in Personal Information.":"No one here yet."}</div>`}</div>
+  ${createCard()}`;
+}
+function createCard(){
+  const v=USER; if(v.role!=="sysadmin"&&v.role!=="admin") return "";
+  const roles=v.role==="sysadmin"?["sysadmin","admin","teacher"]:["teacher"];
+  return `<div class="card setcard"><h2>Create a staff account</h2>
+    <p class="explain" style="margin:0 0 10px">${v.role==="sysadmin"?"Create system admins, school administrators and teachers.":"Create teachers for "+esc(schoolName(v.school))+"."} Students create their own accounts. Give the person the password and ask them to change it in Account Settings.</p>
+    <div class="form2"><div class="field"><label for="ca-name">Name (they sign in with this)</label><input id="ca-name" type="text" maxlength="30"></div>
+      <div class="field"><label for="ca-pw">Temporary password</label><input id="ca-pw" type="text" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label for="ca-role">Account type</label><select id="ca-role">${roles.map(r=>`<option value="${r}">${ROLE_NAME[r]}</option>`).join("")}</select></div>
+      ${v.role==="sysadmin"?`<div class="field"><label for="ca-school">School</label><select id="ca-school">${schoolOpts("")}</select></div>`:""}</div>
+    <button class="btn pri" id="ca-save">Create account</button>${mmsg("create")}</div>`;
+}
+function personView(){
+  const v=USER,t=DB.users[S.pick];
+  if(!t||!canSee(v,t)) return peopleView();
+  const k=S.pick,st=isStudent(t),mg=canManage(v,t),sx=st?stats(t):null;
+  let body="";
+  if(st){
+    const hold=Object.keys(t.pos).map(sym=>{const p=t.pos[sym],px=closeAt(sym,0),val=p.sh*px,pl=val-p.cost;return `<tr><td class="l"><b>${sym}</b> <span class="sub">${esc(STOCKS[sym].name)}</span></td><td>${isCr(sym)?fmtNum(p.sh):p.sh}</td><td>${money(p.cost/p.sh)}</td><td>${money(px)}</td><td>${money(val)}</td><td class="${clsA(pl,sym)}">${arrow(pl)}${sgnMoney(pl)}</td></tr>`;}).join("");
+    const shorts=Object.keys(t.short).map(sym=>{const p=t.short[sym],px=closeAt(sym,0),cost=p.sh*px,pl=p.proceeds-cost;return `<tr><td class="l"><b>${sym}</b> <span class="sub">short</span></td><td>${p.sh}</td><td>${money(p.proceeds/p.sh)}</td><td>${money(px)}</td><td>${money(cost)}</td><td class="${cls(pl)}">${arrow(pl)}${sgnMoney(pl)}</td></tr>`;}).join("");
+    const trades=t.tx.filter(x=>!["ORDER","CANCEL"].includes(x.type)).slice(-25).reverse().map(x=>`<tr><td class="l">${fdate(x.date)}</td><td class="l">${esc(typeLabel(x,true))}</td><td class="l">${esc(x.t||"")}</td><td>${x.sh!=null?(isCr(x.t||"")?fmtNum(x.sh):x.sh):"—"}</td><td>${x.price!=null?money(x.price):"—"}</td><td>${x.amount?sgnMoney(x.amount):"—"}</td><td class="${x.pl!=null?cls(x.pl):""}">${x.pl!=null?arrow(x.pl)+sgnMoney(x.pl):"—"}</td></tr>`).join("");
+    const th=["Holding","Shares","Avg cost","Price now","Value","Profit / loss"];
+    body=`<div class="tiles">
+      <div class="tile"><div class="k">Account value</div><div class="v">${money(sx.total)}</div><div class="s ${cls(sx.ret)}">${arrow(sx.ret)}${sgnMoney(sx.ret)} (${pct(sx.retPct)})</div></div>
+      <div class="tile"><div class="k">Cash</div><div class="v">${money(t.cash)}</div></div>
+      <div class="tile"><div class="k">Profit locked in</div><div class="v ${cls(sx.realized)}">${sgnMoney(sx.realized)}</div></div>
+      <div class="tile"><div class="k">Open positions</div><div class="v">${Object.keys(t.pos).length+Object.keys(t.short).length}</div></div></div>
+      <div class="card"><h2>Holdings</h2>${hold?`<div class="tw"><table><thead><tr>${th.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${hold}</tbody></table></div>`:`<div class="empty">Nothing owned right now.</div>`}
+        ${shorts?`<h3 style="font-size:14px;margin:14px 0 6px">Short positions</h3><div class="tw"><table><thead><tr><th>Short</th><th>Shares</th><th>Avg short price</th><th>Price now</th><th>Cost to cover</th><th>Profit / loss</th></tr></thead><tbody>${shorts}</tbody></table></div>`:""}</div>
+      <div class="card"><h2>Recent activity</h2>${trades?`<div class="tw"><table><thead><tr><th class="l">Date</th><th class="l">Type</th><th class="l">Stock</th><th>Shares</th><th>Price</th><th>Cash</th><th>Profit / loss</th></tr></thead><tbody>${trades}</tbody></table></div><div class="fine" style="margin-top:6px">Showing the 25 most recent.</div>`:`<div class="empty">No trades yet.</div>`}</div>`;
+  }
+  const canSchool=v.role==="sysadmin"&&t.role!=="sysadmin",canTeacher=st&&(v.role==="admin"||v.role==="sysadmin");
+  const detailCard=mg?`<h3 style="font-size:14px;margin:0 0 6px">Details</h3><div class="form2">
+      <div class="field"><label for="ed-name">Name (their sign-in name)</label><input id="ed-name" type="text" maxlength="30" value="${esc(t.name)}"></div>
+      <div class="field"><label for="ed-email">Email</label><input id="ed-email" type="email" value="${esc(t.email||"")}"></div>
+      ${canSchool?`<div class="field"><label for="ed-school">School</label><select id="ed-school">${schoolOpts(t.school)}</select></div>`:""}
+      ${canTeacher?`<div class="field"><label for="ed-teacher">Teacher</label><select id="ed-teacher">${teacherOpts(t.school,t.teacher)}</select></div>`:""}
+    </div><button class="btn pri" id="ed-save">Save details</button>${mmsg("edit")}`:"";
+  const nStu=t.role==="teacher"?Object.values(DB.users).filter(u=>u.teacher===k).length:0;
+  const manage=mg?`<div class="card setcard"><h2>Manage this account</h2>
+    ${detailCard}
+    <h3 style="font-size:14px;margin:18px 0 6px">Password</h3>
+    <div class="form2"><div class="field"><label for="pw-new">New password for ${esc(t.name)}</label><input id="pw-new" type="text" autocomplete="off" maxlength="40"></div></div>
+    <button class="btn" id="pw-set">Set new password</button>${mmsg("pw")}
+    ${st?`<h3 style="font-size:14px;margin:18px 0 6px">Reset trading account</h3><p class="explain" style="margin:0 0 8px">Clears their trades, holdings and history and gives them a fresh $${START_CASH.toLocaleString()}. Their name, password, email, school, teacher and class details stay.</p><button class="btn ${S.resetArm2===k?"pri":""}" id="stu-reset">${S.resetArm2===k?"Really reset? Click again":"Reset trading account"}</button>${mmsg("reset")}`:""}
+    <h3 style="font-size:14px;margin:18px 0 6px">Remove account</h3><p class="explain" style="margin:0 0 8px">${st?"Deletes this student's account and all of their trades. This can't be undone.":"Deletes this account so they can no longer sign in."}${nStu?` ${nStu} student${nStu===1?"":"s"} assigned to them will need to pick a new teacher.`:""}</p>
+    <button class="btn ${S.delUser===k?"pri":""}" data-udel="${esc(k)}">${S.delUser===k?"Really remove? Click again":"Remove account"}</button></div>`:"";
+  return `<button class="btn" id="pback" style="margin-bottom:12px">← Back to list</button>
+   <div class="card"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(t.name)} <span class="tag">${ROLE_NAME[t.role||"student"]}</span></h2>
+     <div class="explain" style="margin-top:6px">${t.role==="sysadmin"?"All schools":esc(schoolName(t.school))}${st?" · Teacher: "+esc(teacherName(t.teacher)):""}${st&&profileLine({profile:t.profile})?" · "+esc(profileLine({profile:t.profile})):""}${t.email?" · "+esc(t.email):""}</div></div></div>
+     ${st?`<div class="fine" style="margin-top:8px">You are viewing this student's account. It is read-only. You can't trade for them.</div>`:""}</div>
+   ${body}${manage}`;
+}
+function reportView(){
+  const u=USER,s=stats(u),keys=Object.keys(u.pos);
+  return `<div class="card"><h2>Portfolio performance report</h2>
+   <p class="explain" style="margin-top:0">Creates a PDF with your summary, a value-over-time graph, your holdings with small price charts, and every transaction (buy price, sell price, profit in dollars and percent).</p>
+   <div class="row"><button class="btn pri" id="pdf" ${window.jspdf?"":"disabled"}>Download PDF</button>${DL?"":`<span class="fine">PDF saving isn't available in this view. Open the page in a regular browser tab.</span>`}${window.jspdf?"":`<span class="fine">The PDF library did not load.</span>`}</div>
+   <div id="pdfmsg"></div></div>
+   <div class="tiles">
+    <div class="tile"><div class="k">Total value</div><div class="v">${money(s.total)}</div><div class="s ${cls(s.ret)}">${arrow(s.ret)}${sgnMoney(s.ret)} (${pct(s.retPct)})</div></div>
+    <div class="tile"><div class="k">Profit locked in</div><div class="v">${sgnMoney(s.realized)}</div></div>
+    <div class="tile"><div class="k">Dividends received</div><div class="v">${money(s.dividends)}</div></div>
+    <div class="tile"><div class="k">Open positions</div><div class="v">${keys.length+Object.keys(u.short).length}</div></div></div>`;
+}
+
+/* ---------- PDF ---------- */
+function pdfLine(doc,x,y,w,h,vals,opts){
+  opts=opts||{};
+  let lo=Math.min(...vals),hi=Math.max(...vals);
+  if(opts.ref!=null){lo=Math.min(lo,opts.ref);hi=Math.max(hi,opts.ref);}
+  if(hi===lo){hi+=1;lo-=1;}
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const X=i=>x+(vals.length===1?w/2:i*w/(vals.length-1)),Y=v=>y+h-(v-lo)/(hi-lo)*h;
+  doc.setDrawColor(230,233,238);doc.setLineWidth(.2);
+  for(let g=0;g<=3;g++){const yy=y+g*h/3;doc.line(x,yy,x+w,yy);
+    doc.setFontSize(7);doc.setTextColor(91,98,112);doc.text((opts.pre||"$")+(hi-(hi-lo)*g/3).toFixed(opts.dec==null?2:opts.dec),x+w+1.5,yy+1);}
+  if(opts.ref!=null){doc.setDrawColor(91,98,112);doc.setLineDashPattern([1.2,1.2],0);doc.line(x,Y(opts.ref),x+w,Y(opts.ref));doc.setLineDashPattern([],0);}
+  doc.setDrawColor(37,125,224);doc.setLineWidth(.6);
+  for(let i=1;i<vals.length;i++)doc.line(X(i-1),Y(vals[i-1]),X(i),Y(vals[i]));
+  if(vals.length===1){doc.setFillColor(37,125,224);doc.circle(X(0),Y(vals[0]),1,"F");}
+  if(opts.dates){doc.setFontSize(7);doc.setTextColor(91,98,112);doc.text(fdate(opts.dates[0]),x,y+h+4);doc.text(fdate(opts.dates[opts.dates.length-1]),x+w,y+h+4,{align:"right"});}
+}
+async function makePDF(){
+  const u=USER,s=stats(u),{jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
+  const L=14,R=196;let y=16;
+  const ensure=need=>{if(y+need>285){doc.addPage();y=16;}};
+  const sg=n=>(n>0?"+":n<0?"-":"")+"$"+Math.abs(n).toFixed(2);
+  const pc=x=>(x>0?"+":x<0?"-":"")+Math.abs(x*100).toFixed(2)+"%";
+  doc.setFont("helvetica","bold");doc.setFontSize(18);doc.setTextColor(25,25,25);doc.text("Portfolio Performance Report",L,y);y+=7;
+  doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(91,98,112);
+  doc.text("Student: "+u.name,L,y);doc.text("Market date: "+fdate(dateOf(u.day)),R,y,{align:"right"});y+=5;
+  doc.text("Practice account. No real money."+(profileLine(u)?"   |   "+profileLine(u):""),L,y);y+=9;
+  const items=[["Total value","$"+s.total.toFixed(2)],["Return since start",sg(s.ret)+" ("+pc(s.retPct)+")"],["Cash","$"+u.cash.toFixed(2)],["Invested","$"+s.holdings.toFixed(2)],["Profit locked in (sales)",sg(s.realized)],["Dividends received","$"+s.dividends.toFixed(2)]];
+  items.forEach((it,i)=>{const cx=L+(i%3)*61,cy=y+Math.floor(i/3)*16;
+    doc.setDrawColor(227,231,238);doc.roundedRect(cx,cy,58,13,2,2);
+    doc.setFontSize(8);doc.setTextColor(91,98,112);doc.text(it[0],cx+3,cy+4.5);
+    doc.setFontSize(11);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text(it[1],cx+3,cy+10.5);doc.setFont("helvetica","normal");});
+  y+=36;
+  doc.setFontSize(12);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text("Portfolio value over time",L,y);y+=4;
+  doc.setFont("helvetica","normal");
+  pdfLine(doc,L,y,R-L-14,48,u.eq,{ref:START_CASH,dates:u.eq.map((_,i)=>dateOf(u.start+i)),dec:0});
+  doc.setFontSize(7);doc.setTextColor(91,98,112);doc.text("Dashed line: $1,000 starting money",L+2,y+2);
+  y+=58;
+  const keys=Object.keys(u.pos);
+  ensure(30);
+  doc.setFontSize(12);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text("Current holdings",L,y);y+=5;doc.setFont("helvetica","normal");
+  if(!keys.length){doc.setFontSize(9);doc.setTextColor(91,98,112);doc.text("No open positions.",L,y);y+=8;}
+  else{
+    const cols=[["Stock",L,"left"],["Shares",L+40,"right"],["Avg buy",L+62,"right"],["Price now",L+88,"right"],["Value",L+116,"right"],["Profit/loss",L+148,"right"],["P/L %",R,"right"]];
+    doc.setFontSize(8);doc.setTextColor(91,98,112);cols.forEach(c=>doc.text(c[0],c[1],y,{align:c[2]}));y+=2;doc.setDrawColor(200,205,214);doc.line(L,y,R,y);y+=4;
+    doc.setTextColor(25,25,25);
+    keys.forEach(t=>{ensure(7);const p=u.pos[t],px=closeAt(t,u.day),val=p.sh*px,pl=val-p.cost;
+      const cells=[t+" "+STOCKS[t].name,fmtNum(p.sh),"$"+(p.cost/p.sh).toFixed(2),"$"+px.toFixed(2),"$"+val.toFixed(2),sg(pl),pc(pl/p.cost)];
+      cells.forEach((c,i)=>doc.text(c,cols[i][1],y,{align:cols[i][2]}));y+=5.5;});
+    y+=4;ensure(52);
+    doc.setFontSize(12);doc.setFont("helvetica","bold");doc.text("Price charts for your holdings (last 3 months)",L,y);y+=6;doc.setFont("helvetica","normal");
+    let col=0,rowY=y;
+    keys.slice(0,9).forEach((t,i)=>{
+      if(i&&i%3===0){rowY+=44;col=0;} if(rowY+40>285){doc.addPage();rowY=16;col=0;}
+      const a=adjSeries(t,u.day),v=a.c.slice(-63),x0=L+col*61;
+      doc.setFontSize(9);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text(t,x0,rowY);doc.setFont("helvetica","normal");
+      pdfLine(doc,x0,rowY+3,44,26,v,{dec:2,dates:a.dates.slice(-63)});col++;
+    });
+    y=rowY+46;
+  }
+  const sk=Object.keys(u.short);
+  if(sk.length){
+    ensure(20+sk.length*5.5);
+    doc.setFontSize(12);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text("Short positions (you win if the price falls)",L,y);y+=5;doc.setFont("helvetica","normal");
+    const sc=[["Stock",L,"left"],["Shares short",L+56,"right"],["Avg short",L+80,"right"],["Price now",L+104,"right"],["Cost to cover",L+132,"right"],["Profit/loss",L+160,"right"],["P/L %",R,"right"]];
+    doc.setFontSize(8);doc.setTextColor(91,98,112);sc.forEach(c=>doc.text(c[0],c[1],y,{align:c[2]}));y+=2;doc.setDrawColor(200,205,214);doc.line(L,y,R,y);y+=4;doc.setTextColor(25,25,25);
+    sk.forEach(t=>{ensure(7);const p=u.short[t],px=closeAt(t,u.day),cost=p.sh*px,pl=p.proceeds-cost;
+      [t+" "+STOCKS[t].name,String(p.sh),"$"+(p.proceeds/p.sh).toFixed(2),"$"+px.toFixed(2),"$"+cost.toFixed(2),sg(pl),pc(p.proceeds?pl/p.proceeds:0)].forEach((c,i)=>doc.text(c,sc[i][1],y,{align:sc[i][2]}));y+=5.5;});
+    y+=6;
+  }
+  if(u.orders.length){
+    ensure(14+u.orders.length*5.5);
+    doc.setFontSize(12);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text("Open orders (waiting for your price)",L,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(9);
+    u.orders.forEach(o=>{ensure(6);doc.text(SIDE_LABEL[o.side]+" "+fmtNum(o.sh)+" "+o.t+" at $"+o.limit.toFixed(2)+((o.side==="BUY"||o.side==="COVER")?" or lower":" or higher")+" - placed "+fdate(o.date)+" (price now $"+closeAt(o.t,u.day).toFixed(2)+")",L,y);y+=5.5;});
+    y+=6;
+  }
+  ensure(30);
+  doc.setFontSize(12);doc.setFont("helvetica","bold");doc.setTextColor(25,25,25);doc.text("All transactions",L,y);y+=5;doc.setFont("helvetica","normal");
+  const tc=[["Date",L,"left"],["Type",L+22,"left"],["Stock",L+44,"left"],["Shares",L+66,"right"],["Price",L+84,"right"],["Buy price",L+106,"right"],["Cash",L+130,"right"],["Profit/loss",L+158,"right"],["P/L %",R,"right"]];
+  const head=()=>{doc.setFontSize(8);doc.setTextColor(91,98,112);tc.forEach(c=>doc.text(c[0],c[1],y,{align:c[2]}));y+=2;doc.setDrawColor(200,205,214);doc.line(L,y,R,y);y+=4;};
+  head();
+  if(!u.tx.length){doc.setFontSize(9);doc.text("No transactions yet.",L,y);}
+  u.tx.forEach(x=>{
+    if(y>282){doc.addPage();y=16;head();}
+    doc.setFontSize(8);doc.setTextColor(25,25,25);
+    const isS=x.type==="SELL"||x.type==="LIEU"||x.type==="COVER";
+    const row=[fdate(x.date,0),x.type==="LIEU"?"Fraction cash":typeLabel(x,true),x.t,x.type==="SPLIT"?"":fmtNum(x.sh),x.type==="SPLIT"?"":"$"+x.price.toFixed(2),x.type==="SELL"?"$"+x.avgCost.toFixed(2):x.type==="COVER"?"$"+x.avgShort.toFixed(2):(x.type==="BUY"||x.type==="SHORT")?"$"+x.price.toFixed(2):"",(x.type==="SPLIT"||x.type==="ORDER"||x.type==="CANCEL")?"":sg(x.amount),isS?sg(x.pl):"",isS?pc(x.plPct):""];
+    row.forEach((c,i)=>doc.text(c,tc[i][1],y,{align:tc[i][2]}));
+    if(x.type==="SPLIT"){doc.setTextColor(91,98,112);doc.text(x.note.replace("→","to"),L+66,y);}
+    y+=5;
+  });
+  const pages=doc.getNumberOfPages();
+  for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(7);doc.setTextColor(140,145,155);doc.text("Schrute Bucks - practice account, no real money. Page "+p+" of "+pages,105,292,{align:"center"});}
+  return doc.output("blob");
+}
+
+/* ---------- render & events ---------- */
+function drawCharts(){
+  const u=USER;
+  if(S.view==="stock"){
+    const el=$("#chart");if(!el)return;
+    const t=S.sel,a=adjSeries(t,u.day),n=a.c.length,cnt=S.asOf!=null?Math.min(n,-S.asOf+1):Math.min(RANGES[S.range],n),s=n-cnt;
+    const sl=arr=>arr.slice(s);
+    const flags=[],marks=[];
+    STOCKS[t].events.forEach(e=>{const i=e.k+HIST-s;if(e.k<=u.day&&i>=0&&i<cnt)flags.push(e.type==="div"?{i,color:"#00846a",letter:"D"}:e.ratio>1?{i,color:"#6a4ce2",letter:"S"}:{i,color:"#d9560f",letter:"R"});});
+    u.tx.forEach(x=>{if(x.t===t&&(x.type==="BUY"||x.type==="SELL"||x.type==="SHORT"||x.type==="COVER")){const i=x.k+HIST-s;if(i>=0&&i<cnt)marks.push({i,kind:(x.type==="BUY"||x.type==="COVER")?"buy":"sell"});}});
+    const O=sl(a.o),HI=sl(a.h),LO=sl(a.l),C=sl(a.c),V=sl(a.v),D=sl(a.dates);
+    const cfg={kind:S.ctype,o:O,h:HI,l:LO,c:C,v:V,dates:D,flags,marks,ht:340,label:t+" price chart"};
+    if(isCr(t)){cfg.upc=CUPC;cfg.dnc=CDNC;}
+    if(u.pos[t]) cfg.avg=u.pos[t].cost/u.pos[t].sh;
+    else if(u.short[t]){cfg.avg=u.short[t].proceeds/u.short[t].sh;cfg.avgLabel="Your average short price";}
+    const last=closeAt(t,u.day);
+    cfg.orders=u.orders.filter(o=>o.t===t&&Math.abs(o.limit/last-1)<=0.3).map(o=>({price:o.limit,side:o.side}));
+    cfg.readout=i=>{const prev=i?C[i-1]:(s?a.c[s-1]:C[0]),ch=C[i]/prev-1;
+      return `<b>${fdate(D[i])}</b> &nbsp; Open ${money(O[i])} · High ${money(HI[i])} · Low ${money(LO[i])} · Close <b>${money(C[i])}</b> <span class="${clsA(ch,t)}">${arrow(ch)}${pct(ch)}</span> · Vol ${fvol(V[i])}`;};
+    drawChart(el,cfg);
+  }
+  if(S.view==="portfolio"){
+    const el=$("#eqchart");if(!el)return;
+    const eq=u.eq,dates=eq.map((_,i)=>dateOf(u.start+i));
+    drawChart(el,{kind:"line",c:eq,dates,ref:START_CASH,refLabel:"Start $1,000",ht:260,mr:64,label:"Portfolio value over time",
+      readout:i=>{const ch=eq[i]-START_CASH;return `<b>${fdate(dates[i])}</b> &nbsp; Total value <b>${money(eq[i])}</b> <span class="${cls(ch)}">${arrow(ch)}${sgnMoney(ch)} (${pct(ch/START_CASH)})</span>`}});
+  }
+}
+
+function render(){
+  const app=$("#app");
+  applyTheme(USER?USER.theme:savedTheme());
+  if(USER){const ks=tabsFor(USER).map(t=>t[0]),ex=isStudent(USER)?["stock","profile","settings"]:["stock","person","profile","settings"];if(!ks.includes(S.view)&&!ex.includes(S.view))S.view=ks[0];}
+  if(!USER){app.innerHTML=authView();wireAuth();return;}
+  let body="";
+  if(S.view==="stock"&&S.otype==="limit"&&S.limit===""){const px=closeAt(S.sel,USER.day);S.limit=(px*((S.side==="buy"||S.side==="cover")?0.95:1.05)).toFixed(2);}
+  if(S.view==="market")body=marketView();else if(S.view==="stock")body=stockView();else if(S.view==="portfolio")body=portfolioView();else if(S.view==="history")body=historyView();else if(S.view==="forms")body=formsView();else if(S.view==="defs")body=defsView();else if(S.view==="news")body=newsView();else if(S.view==="people")body=peopleView();else if(S.view==="schools")body=schoolsView();else if(S.view==="person")body=personView();else if(S.view==="profile")body=profileView();else if(S.view==="settings")body=settingsView();else body=reportView();
+  const need=isStudent(USER)&&(!USER.school||!USER.teacher)&&!(["profile","settings"].includes(S.view))?`<div class="notice"><b>One more step:</b> choose your school and teacher in <button class="btn sm" data-go="profile">Personal Information</button> so your teacher can see your work.</div>`:"";
+  app.innerHTML=header()+`<main>${need}${body}</main>`;
+  wire();
+  drawCharts();
+}
+function wireAuth(){
+  const go=m=>{S.authMode=m;S.authErr="";render();};
+  if($("#goLogin")){$("#goLogin").onclick=()=>go("login");$("#goSignup").onclick=()=>go("signup");return;}
+  $("#authBack").onclick=()=>go("home");
+  $("#swAuth").onclick=()=>go(S.authMode==="signup"?"login":"signup");
+  const su=S.authMode==="signup",f=S.su;
+  if(su){
+    const keep=()=>{f.name=$("#un").value;f.school=$("#su-school").value;f.teacher=$("#su-teacher").value;f.sem=$("#su-sem").value;f.period=$("#su-period").value;};
+    $("#su-school").onchange=()=>{keep();f.teacher="";const t=$("#su-teacher");t.innerHTML=teacherOpts(f.school,"");t.disabled=!f.school;};
+    ["#un","#su-teacher","#su-sem","#su-period"].forEach(id=>{$(id).addEventListener("change",keep);});
+    $("#un").addEventListener("input",keep);
+  }
+  $("#authForm").onsubmit=e=>{
+    e.preventDefault();
+    const name=$("#un").value.trim(),pw=$("#pw").value,key=name.toLowerCase();
+    if(su){
+      f.name=name;f.school=$("#su-school").value;f.teacher=$("#su-teacher").value;f.sem=$("#su-sem").value;f.period=$("#su-period").value;
+      const miss=[];if(!name)miss.push("Name");if(!pw)miss.push("Password");if(!f.school)miss.push("School");if(!f.teacher)miss.push("Teacher");if(!f.sem)miss.push("Semester");if(!f.period)miss.push("Period");
+      if(miss.length){S.authErr="Please fill in: "+miss.join(", ")+".";return render();}
+      if(!(DB.schools||[]).some(x=>x.id===f.school)||!teachersOf(f.school).some(x=>x.k===f.teacher)){S.authErr="Please pick a school and one of its teachers.";return render();}
+      if(DB.users[key]){S.authErr="That name is taken. Try logging in instead.";return render();}
+      const nu=newUser(name,hashPw(pw),0);nu.school=f.school;nu.teacher=f.teacher;nu.profile={semester:f.sem,grade:"",period:f.period};
+      DB.users[key]=nu;
+      S.su={name:"",school:"",teacher:"",sem:"",period:""};
+    } else {
+      if(!name||!pw){S.authErr="Please fill in both boxes.";return render();}
+      const u=DB.users[key];
+      if(!u||u.pw!==hashPw(pw)){S.authErr="Name or password doesn't match.";return render();}
+    }
+    DB.current=key;USER=DB.users[key];try{localStorage.setItem("sb_theme",USER.theme||"light")}catch(e){}S.view=tabsFor(USER)[0][0];S.asOf=null;S.viewId="now";S.sel=null;S.pick=null;S.setMsg=null;S.mm=null;S.pfSchool="ALL";S.pfRole="ALL";S.pfTeacher="ALL";S.pfQ="";S.resetArm2=null;S.delUser=null;S.notes=(USER.rollNotes||[]).slice();USER.rollNotes=[];S.authErr="";save();render();
+  };
+}
+function openStock(t){S.sel=t;S.view="stock";S.msg=null;S.limit="";S.cmode="usd";S.tradeQty=defaultQty(t);render();window.scrollTo(0,0);}
+function wire(){
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.view=b.dataset.tab;S.msg=null;S.viewMsg="";S.setMsg=null;S.editSchool=null;S.delSchool=null;S.delUser=null;S.mm=null;render();});
+  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.view=b.dataset.go;S.setMsg=null;S.msg=null;document.activeElement&&document.activeElement.blur();render();window.scrollTo(0,0);});
+  const psch=$("#pi-school");if(psch)psch.onchange=()=>{const t=$("#pi-teacher");t.innerHTML=teacherOpts(psch.value,"");t.disabled=!psch.value;};
+  const pis=$("#pi-save");if(pis)pis.onclick=()=>{
+    const sid=$("#pi-school").value,tk=$("#pi-teacher").value;
+    USER.school=(DB.schools||[]).some(x=>x.id===sid)?sid:"";
+    USER.teacher=teachersOf(USER.school).some(x=>x.k===tk)?tk:"";
+    USER.profile={semester:$("#pi-sem").value,grade:$("#pi-grade").value,period:$("#pi-period").value};
+    S.setMsg={k:"profile",ok:true,msg:USER.school&&!USER.teacher?"Saved. Don't forget to pick your teacher.":"Saved."};save();render();};
+  const es=$("#as-email-save");if(es)es.onclick=()=>{
+    const v=$("#as-email").value.trim();
+    if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){S.setMsg={k:"email",ok:false,msg:"That doesn't look like an email address. It should look like name@example.com."};return render();}
+    USER.email=v;S.setMsg={k:"email",ok:true,msg:v?"Email saved.":"Email removed."};save();render();};
+  const ps=$("#as-pw-save");if(ps)ps.onclick=()=>{
+    const cur=$("#as-cur").value,n1=$("#as-new").value,n2=$("#as-new2").value,bad=msg=>{S.setMsg={k:"pw",ok:false,msg};render();};
+    if(hashPw(cur)!==USER.pw) return bad("Your current password doesn't match.");
+    if(n1.length<4) return bad("The new password needs at least 4 characters.");
+    if(n1!==n2) return bad("The two new passwords don't match.");
+    if(n1===cur) return bad("The new password is the same as the old one. Pick a different one.");
+    USER.pw=hashPw(n1);S.setMsg={k:"pw",ok:true,msg:"Password changed. Use the new one next time you log in."};save();render();};
+  document.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{USER.theme=b.dataset.themeSet;try{localStorage.setItem("sb_theme",USER.theme)}catch(e){}S.setMsg={k:"theme",ok:true,msg:(USER.theme==="dark"?"Dark":"Light")+" mode is on."};save();render();});
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>{setView(b.dataset.view);S.msg=null;render();});
+  const jgo=$("#jgo");if(jgo)jgo.onclick=()=>{jumpToDate($("#jd").value);render();};
+  const jd=$("#jd");if(jd)jd.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();jumpToDate(jd.value);render();}};
+  document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openStock(r.dataset.open));
+  const dm=$("#dismiss");if(dm)dm.onclick=()=>{S.notes=[];render();};
+  $("#logout").onclick=()=>{DB.current=null;USER=null;S.authMode="home";S.authErr="";S.asOf=null;S.viewId="now";S.sel=null;S.notes=[];S.pick=null;S.mm=null;S.setMsg=null;S.pfSchool="ALL";S.pfRole="ALL";S.pfTeacher="ALL";S.pfQ="";S.resetArm2=null;S.delUser=null;save();render();};
+  const q=$("#q");
+  if(q){
+    const refresh=()=>{
+      $("#mrows").innerHTML=marketRows();
+      document.querySelectorAll("[data-open]").forEach(r=>r.onclick=()=>openStock(r.dataset.open));
+      const n=filteredTickers().length,c=$("#mcount");
+      if(c)c.textContent="Showing "+n+" of "+TICKERS.length+" stocks and coins";
+    };
+    q.oninput=()=>{S.q=q.value;refresh();};
+    $("#fsec").onchange=e=>{S.fSector=e.target.value;refresh();};
+    const fd=$("#fdiv");if(fd)fd.onchange=e=>{S.fDiv=e.target.value;refresh();};
+    $("#fsort").onchange=e=>{S.sort=e.target.value;refresh();};
+    $("#pmin").oninput=e=>{S.pMin=e.target.value;refresh();};
+    $("#pmax").oninput=e=>{S.pMax=e.target.value;refresh();};
+    $("#fclear").onclick=()=>{S.q="";S.fType="ALL";S.fSector="ALL";S.fDiv="ALL";S.pMin="";S.pMax="";S.sort="default";render();};
+    refresh();
+  }
+  const bk=$("#back");if(bk)bk.onclick=()=>{S.view="market";S.msg=null;render();};
+  document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>{S.ctype=b.dataset.ct;render();});
+  document.querySelectorAll("[data-rg]").forEach(b=>b.onclick=()=>{S.range=b.dataset.rg;render();});
+  document.querySelectorAll("[data-newsfor]").forEach(b=>b.onclick=()=>{S.nT=b.dataset.newsfor;S.nIdx="ALL";S.nType="ALL";S.nShow=12;S.view="news";S.msg=null;render();window.scrollTo(0,0);});
+  document.querySelectorAll("[data-nIdx]").forEach(b=>b.onclick=()=>{S.nIdx=b.dataset.nidx;S.nShow=12;render();});
+  document.querySelectorAll("[data-nType]").forEach(b=>b.onclick=()=>{S.nType=b.dataset.ntype;S.nShow=12;render();});
+  const ns=$("#nstock");if(ns)ns.onchange=e=>{S.nT=e.target.value;S.nShow=12;render();};
+  const nm=$("#nmore");if(nm)nm.onclick=()=>{S.nShow+=12;render();};
+  document.querySelectorAll("[data-person]").forEach(r=>r.onclick=()=>{S.pick=r.dataset.person;S.view="person";S.mm=null;S.resetArm2=null;S.delUser=null;render();window.scrollTo(0,0);});
+  document.querySelectorAll("[data-viewschool]").forEach(b=>b.onclick=()=>{S.pfSchool=b.dataset.viewschool;S.pfRole="ALL";S.pfTeacher="ALL";S.pfQ="";S.view="people";render();});
+  const pb=$("#pback");if(pb)pb.onclick=()=>{S.view="people";S.mm=null;S.resetArm2=null;render();};
+  ["School","Role","Teacher"].forEach(n=>{const e=$("#pf-"+n.toLowerCase());if(e)e.onchange=()=>{S["pf"+n]=e.value;render();};});
+  const pq=$("#pq");if(pq)pq.oninput=()=>{S.pfQ=pq.value;render();const n=$("#pq");n.focus();n.setSelectionRange(n.value.length,n.value.length);};
+  document.querySelectorAll("[data-scedit]").forEach(b=>b.onclick=()=>{if(USER.role!=="sysadmin")return;S.editSchool=b.dataset.scedit;S.delSchool=null;S.mm=null;render();const e=$("#sc-edit");if(e){e.focus();e.select();}});
+  const scc=$("#sc-cancel");if(scc)scc.onclick=()=>{S.editSchool=null;render();};
+  document.querySelectorAll("[data-scsave]").forEach(b=>b.onclick=()=>{
+    if(USER.role!=="sysadmin")return;
+    const id=b.dataset.scsave,x=DB.schools.find(z=>z.id===id),nm=$("#sc-edit").value.trim();
+    if(!x)return;
+    if(!nm){S.mm={k:"school",ok:false,msg:"The school needs a name."};return render();}
+    if(DB.schools.some(z=>z.id!==id&&z.name.toLowerCase()===nm.toLowerCase())){S.mm={k:"school",ok:false,msg:"Another school already has that name."};return render();}
+    x.name=nm;S.editSchool=null;S.mm={k:"school",ok:true,msg:"School name saved."};save();render();});
+  document.querySelectorAll("[data-scdel]").forEach(b=>b.onclick=()=>{
+    if(USER.role!=="sysadmin")return;
+    const id=b.dataset.scdel,x=DB.schools.find(z=>z.id===id);if(!x)return;
+    const n=Object.values(DB.users).filter(u=>u.school===id).length;
+    if(n>0){S.delSchool=null;S.mm={k:"school",ok:false,msg:x.name+" has "+n+" "+(n===1?"person":"people")+" in it, so it can't be removed. Move them to another school first."};return render();}
+    if(S.delSchool!==id){S.delSchool=id;S.editSchool=null;S.mm=null;return render();}
+    DB.schools=DB.schools.filter(z=>z.id!==id);S.delSchool=null;if(S.pfSchool===id)S.pfSchool="ALL";S.mm={k:"school",ok:true,msg:x.name+" was removed."};save();render();});
+  const sca=$("#sc-add");if(sca)sca.onclick=()=>{
+    if(USER.role!=="sysadmin")return;
+    const nm=$("#sc-name").value.trim(),id=nm.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    if(!nm||!id){S.mm={k:"school",ok:false,msg:"Type the school's name."};return render();}
+    if(DB.schools.some(x=>x.id===id||x.name.toLowerCase()===nm.toLowerCase())){S.mm={k:"school",ok:false,msg:"That school is already in the list."};return render();}
+    DB.schools.push({id,name:nm});S.editSchool=null;S.delSchool=null;S.mm={k:"school",ok:true,msg:nm+" was added."};save();render();};
+  const cas=$("#ca-save");if(cas)cas.onclick=()=>{
+    const v=USER,name=$("#ca-name").value.trim(),pw=$("#ca-pw").value,role=$("#ca-role").value,sid=v.role==="sysadmin"?($("#ca-school")?$("#ca-school").value:""):v.school,key=name.toLowerCase(),bad=msg=>{S.mm={k:"create",ok:false,msg};render();};
+    const allowed=v.role==="sysadmin"?["sysadmin","admin","teacher"]:v.role==="admin"?["teacher"]:[];
+    if(!allowed.includes(role)) return bad("You can't create that type of account.");
+    if(!name) return bad("Type the person's name.");
+    if(DB.users[key]) return bad("That name is already used. Pick a different one.");
+    if(pw.length<4) return bad("The temporary password needs at least 4 characters.");
+    if(role!=="sysadmin"&&!(DB.schools||[]).some(x=>x.id===sid)) return bad("Choose a school for this account.");
+    const u=newUser(name,hashPw(pw),0);u.role=role;u.school=role==="sysadmin"?"":sid;DB.users[key]=u;
+    S.mm={k:"create",ok:true,msg:ROLE_NAME[role]+" account created for "+name+"."};save();render();};
+  const pws=$("#pw-set");if(pws)pws.onclick=()=>{
+    const t=DB.users[S.pick];if(!t||!canManage(USER,t))return;
+    const n=$("#pw-new").value;if(n.length<4){S.mm={k:"pw",ok:false,msg:"The new password needs at least 4 characters."};return render();}
+    t.pw=hashPw(n);S.mm={k:"pw",ok:true,msg:"New password set for "+t.name+"."};save();render();};
+  const eds=$("#ed-school");if(eds)eds.onchange=()=>{const t=$("#ed-teacher");if(t){t.innerHTML=teacherOpts(eds.value,"");}};
+  const edv=$("#ed-save");if(edv)edv.onclick=()=>{
+    const k=S.pick,t=DB.users[k],bad=msg=>{S.mm={k:"edit",ok:false,msg};render();};
+    if(!t||!canManage(USER,t))return;
+    const name=$("#ed-name").value.trim(),email=$("#ed-email").value.trim(),nk=name.toLowerCase();
+    if(!name) return bad("Type a name.");
+    if(nk!==k&&DB.users[nk]) return bad("That name is already used. Pick a different one.");
+    if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return bad("That doesn't look like an email address.");
+    let sid=t.school,tk=t.teacher;
+    const es=$("#ed-school");if(es&&USER.role==="sysadmin"&&t.role!=="sysadmin"){
+      sid=es.value;
+      if(t.role!=="sysadmin"&&!(DB.schools||[]).some(x=>x.id===sid)) return bad("Choose a school.");
+      if(t.role==="teacher"&&sid!==t.school&&Object.values(DB.users).some(u=>u.teacher===k)) return bad("This teacher still has students. Move their students to another teacher before changing the school.");}
+    const et=$("#ed-teacher");if(et&&isStudent(t)){tk=et.value;if(!teachersOf(sid).some(x=>x.k===tk))tk="";}
+    if(isStudent(t)&&sid!==t.school&&!et)tk="";
+    t.email=email;t.school=sid;if(isStudent(t))t.teacher=tk;
+    if(nk!==k){delete DB.users[k];DB.users[nk]=t;t.name=name;Object.values(DB.users).forEach(u=>{if(u.teacher===k)u.teacher=nk;});if(DB.current===k)DB.current=nk;S.pick=nk;}
+    else t.name=name;
+    S.mm={k:"edit",ok:true,msg:"Saved."};save();render();};
+  document.querySelectorAll("[data-udel]").forEach(b=>b.onclick=e=>{
+    e.stopPropagation();
+    const k=b.dataset.udel,t=DB.users[k];
+    if(!t||!canManage(USER,t)||DB.users[k]===USER)return;
+    if(S.delUser!==k){S.delUser=k;S.mm=null;return render();}
+    const assigned=Object.values(DB.users).filter(u=>u.teacher===k);assigned.forEach(u=>{u.teacher="";});
+    delete DB.users[k];S.delUser=null;if(S.pick===k){S.pick=null;S.view="people";}
+    S.mm={k:"people",ok:true,msg:t.name+" was removed."+(assigned.length?" "+assigned.length+" student"+(assigned.length===1?"":"s")+" now need"+(assigned.length===1?"s":"")+" to pick a new teacher.":"")};save();render();});
+  const rs=$("#stu-reset");if(rs)rs.onclick=()=>{
+    const t=DB.users[S.pick];if(!t||!canManage(USER,t)||!isStudent(t))return;
+    if(S.resetArm2!==S.pick){S.resetArm2=S.pick;return render();}
+    S.resetArm2=null;const keep={profile:t.profile,email:t.email,theme:t.theme,role:"student",school:t.school,teacher:t.teacher};
+    DB.users[S.pick]=Object.assign(newUser(t.name,t.pw,t.start),keep);S.mm={k:"reset",ok:true,msg:t.name+"'s trading account was reset."};save();render();};
+  document.querySelectorAll("[data-def]").forEach(b=>b.onclick=()=>{const e=document.getElementById("def-"+b.dataset.def);if(e)e.scrollIntoView({behavior:"smooth",block:"start"});});
+  document.querySelectorAll("[data-genform]").forEach(b=>b.onclick=()=>{S.forms[b.dataset.genform]=true;render();});
+  document.querySelectorAll("[data-hideform]").forEach(b=>b.onclick=()=>{S.forms[b.dataset.hideform]=false;render();});
+  document.querySelectorAll("[data-pdf1099]").forEach(b=>b.onclick=async()=>{
+    const year=b.dataset.pdf1099,m=$("#fmsg-"+year);m.innerHTML="";
+    try{
+      if(!DL)throw {code:"unavailable"};
+      const blob=make1099PDF(year);
+      await DL.save({filename:"practice-1099-B-"+year+"-"+USER.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+".pdf",data:blob});
+      m.innerHTML=`<div class="msg ok">PDF ready.</div>`;
+    }catch(e){
+      const c=e&&e.code;
+      m.innerHTML=`<div class="msg err">${c==="declined"?"Download cancelled.":"The PDF couldn't be saved here ("+esc(c||"error")+"). Try opening the page in a regular browser tab."}</div>`;
+    }
+  });
+  document.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{
+    S.fType=b.dataset.ft;
+    const ok=S.fType==="ALL"?true:sectorsOf(S.fType).includes(S.fSector);
+    if(S.fSector!=="ALL"&&!ok) S.fSector="ALL";
+    if(S.fType==="crypto") S.fDiv="ALL";
+    render();
+  });
+  document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{S.cmode=b.dataset.cm;S.tradeQty=defaultQty(S.sel);S.msg=null;render();});
+  document.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;S.limit="";S.msg=null;render();});
+  document.querySelectorAll("[data-ot]").forEach(b=>b.onclick=()=>{S.otype=b.dataset.ot;S.limit="";S.msg=null;render();});
+  document.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{S.msg=cancelOrder(USER,Number(b.dataset.cancel));save();render();});
+  const qty=$("#qty");
+  if(qty){
+    const t=S.sel,limEl=$("#lim"),side=S.side,buyTab=side==="buy",isLim=S.otype==="limit",cr=isCr(t),usdMode=cr&&S.cmode==="usd";
+    const calc=()=>{
+      const px=closeAt(t,USER.day),price=isLim?Number(limEl.value):px,raw=Number(qty.value),okP=price>0;
+      const q=!okP||!(raw>0)?NaN:(usdMode?floor6(raw/price):raw);
+      const av=availCash(USER);
+      const maxN=!okP?0:side==="buy"?(cr?floor6(av/price):Math.floor(av/price+1e-9)):side==="sell"?availShares(USER,t):side==="short"?(USER.pos[t]?0:Math.max(0,Math.floor(av/((COLLAT-1)*price)+1e-9))):Math.max(0,Math.min(availShort(USER,t),Math.floor(USER.cash/price+1e-9)));
+      const mb=$("#max"),mt=cr?fmtNum(maxN):String(maxN);
+      mb.textContent={buy:"Buy max (",sell:"Sell all (",short:"Short max (",cover:"Cover max ("}[side]+mt+")";
+      mb.disabled=maxN<=1e-9||mb.hasAttribute("data-blocked");
+      let est="";
+      if(q>0){
+        if(side==="short") est="You'd receive "+money(r2(q*price))+" now, locked as collateral. You also need "+money(r2((COLLAT-1)*q*price))+" of your own cash set aside.";
+        else if(side==="cover") est=(isLim?"Costs up to ":"About ")+money(r2(q*price))+" to buy back "+q+" share"+(q>1?"s":"")+".";
+        else if(cr&&usdMode) est=(buyTab?"You'd get about ":"You'd sell about ")+fmtNum(q)+" "+t+" ("+money(r2(q*price))+")";
+        else if(cr) est=(isLim?(buyTab?"Costs up to ":"You'd receive about "):"About ")+money(r2(q*price))+" for "+fmtNum(q)+" "+t;
+        else est=(buyTab?(isLim?"Costs up to ":"About "):(isLim?"You'd receive about ":"About "))+money(q*price)+" for "+q+" share"+(q>1?"s":"");
+      }
+      $("#est").textContent=est;
+      return {q,maxN,price};
+    };
+    const act=n=>{
+      let r;
+      const SD={buy:"BUY",sell:"SELL",short:"SHORT",cover:"COVER"};
+      if(isLim) r=placeLimit(USER,t,SD[side],n,limEl.value);
+      else r=side==="buy"?buy(USER,t,n):side==="sell"?sell(USER,t,n):side==="short"?shortSell(USER,t,n):cover(USER,t,n);
+      S.msg=r;if(r.ok)S.tradeQty=defaultQty(t);save();render();
+    };
+    qty.oninput=()=>{S.tradeQty=qty.value;calc();};
+    if(limEl)limEl.oninput=()=>{S.limit=limEl.value;calc();};
+    calc();
+    $("#go").onclick=()=>act(calc().q);
+    $("#max").onclick=()=>{const m=calc();if(m.maxN>1e-9)act(m.maxN);};
+  }
+  const ft=$("#ft");if(ft){ft.onchange=()=>{S.hist.type=ft.value;render();};$("#fs").onchange=e=>{S.hist.t=e.target.value;render();};}
+  const pdf=$("#pdf");
+  if(pdf)pdf.onclick=async()=>{
+    const m=$("#pdfmsg");m.innerHTML="";
+    try{
+      if(!DL)throw {code:"unavailable"};
+      const blob=await makePDF();
+      await DL.save({filename:"portfolio-"+USER.name.replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-"+dateOf(USER.day)+".pdf",data:blob});
+      m.innerHTML=`<div class="msg ok">PDF ready.</div>`;
+    }catch(e){
+      const c=e&&e.code;
+      m.innerHTML=`<div class="msg err">${c==="declined"?"Download cancelled.":"The PDF couldn't be saved here ("+esc(c||"error")+"). Try opening the page in a regular browser tab."}</div>`;
+    }
+  };
+}
+let _rt;window.addEventListener("resize",()=>{clearTimeout(_rt);_rt=setTimeout(()=>{if(USER)drawCharts();},150);});
+render();
+</script>
+</body>
+</html>
